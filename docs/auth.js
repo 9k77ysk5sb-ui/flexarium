@@ -67,6 +67,16 @@ window.FlxAuth=(()=>{
       }
       save(a);return n;
     },
+    /* Réinitialisation par le staff : Administrateur sur rang inférieur, Fondateur sur tous. Renvoie un mot de passe temporaire. */
+    canReset(me,target){const r=rank(me.statut),t=rank(target.statut);if(me.name===target.name)return 'Change ton propre mot de passe depuis Mon compte.';if(r<2)return 'Réservé aux Administrateurs et Fondateurs.';if(r<3&&t>=r)return 'Tu ne peux pas réinitialiser un membre de rang égal ou supérieur.';return ''},
+    async reset(name){
+      const me=api.current();if(!me)return{error:'Tu n\'es plus connecté.'};
+      const a=accounts(),x=a[name.toLowerCase()];if(!x)return{error:'Compte introuvable.'};
+      const why=api.canReset(me,pub(x));if(why)return{error:why};
+      const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=new Uint32Array(10);crypto.getRandomValues(r);
+      const pw=[...r].map(v=>c[v%c.length]).join('');
+      x.hash=await hash(pw);x.mustChange=true;save(a);return{pw};
+    },
     update(name,field,value){
       const me=api.current();if(!me)return 'Tu n\'es plus connecté.';
       const a=accounts(),x=a[name.toLowerCase()];if(!x)return 'Compte introuvable.';
