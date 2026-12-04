@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.04.10",
-  "notes": "Menu des métiers : logos d'origine et fond animé",
+  "modpack": "2026.12.04.11",
+  "notes": "Menu des métiers : nouveau fond peint",
   "launcher": {
     "version": "1.1.0",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest"
@@ -8,15 +8,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.10/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.11/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.10/pluryte-1.0.0.jar",
-      "sha1": "9d83b34b1fac48b55be36fe67f949ca1385ecdcc",
-      "size": 1951745
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.11/pluryte-1.0.0.jar",
+      "sha1": "4dcc293415ddc45de254c0f946d2a93b6b2329ce",
+      "size": 2293173
     }
   ]
 }
