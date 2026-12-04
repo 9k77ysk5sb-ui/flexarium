@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.04.20",
-  "notes": "Menu /rankadmin et rôles du staff",
+  "modpack": "2026.12.04.21",
+  "notes": "Vanish et commandes de modération",
   "launcher": {
     "version": "1.1.0",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest"
@@ -8,15 +8,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.20/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.21/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.20/pluryte-1.0.0.jar",
-      "sha1": "f181ba1486eccd3a51b68a5e100c782da614c363",
-      "size": 4974349
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.21/pluryte-1.0.0.jar",
+      "sha1": "9566d234d9b5def9d70a80b366c15b00347e356c",
+      "size": 4998646
     }
   ]
 }
