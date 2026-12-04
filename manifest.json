@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.04.16",
-  "notes": "Métiers verrouillés achetables pour 100 000",
+  "modpack": "2026.12.04.17",
+  "notes": "Système de grades (/grade, /rank)",
   "launcher": {
     "version": "1.1.0",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest"
@@ -8,15 +8,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.16/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.17/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.16/pluryte-1.0.0.jar",
-      "sha1": "b59b5194e7d547793edbcf43e11b7add68cdb1af",
-      "size": 2764377
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.17/pluryte-1.0.0.jar",
+      "sha1": "d7f4888b92a84dac32611ae6647f5b9c500258c8",
+      "size": 3554349
     }
   ]
 }
