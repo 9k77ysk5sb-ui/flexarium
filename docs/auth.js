@@ -1,10 +1,10 @@
 /* Comptes Flexarium : Firebase Authentication (e-mail + mot de passe) et Firestore.
    Les mots de passe sont gérés par Firebase : personne, staff compris, ne peut les lire. */
-import {firebaseConfig} from './firebase-config.js?v=2';
+import {firebaseConfig} from './firebase-config.js?v=3';
 const V='10.12.5',B=`https://www.gstatic.com/firebasejs/${V}/`;
 const GRADES=['Novice','Apprenti','Soldat','Guerrier','Chevalier','Seigneur','Légende'];
 const STATUTS=['Joueur','Modérateur','Administrateur','Fondateur'];
-const FONDATEURS=['racc00n'];
+const FONDATEURS=['imracc00n']; /* Fondateur principal (protégé). Les Fondateurs sont nommés dans la base, jamais à l'inscription. */
 const rank=s=>Math.max(0,STATUTS.indexOf(s));
 let me=null,subs=[],fb=null,resolveReady;
 const ready=new Promise(r=>resolveReady=r);
@@ -40,10 +40,10 @@ const api={
     let cred;
     try{await auth.setPersistence(A,auth.browserLocalPersistence);cred=await auth.createUserWithEmailAndPassword(A,mail,pw)}catch(e){return say(e)}
     const uid=cred.user.uid,b=fs.writeBatch(D);
-    b.set(fs.doc(D,'users',uid),{name,nameLower:k,mail,grade:'Novice',statut:FONDATEURS.includes(k)?'Fondateur':'Joueur',created:fs.serverTimestamp()});
+    b.set(fs.doc(D,'users',uid),{name,nameLower:k,mail,grade:'Novice',statut:'Joueur',created:fs.serverTimestamp()});
     b.set(fs.doc(D,'pseudos',k),{uid});
     try{await b.commit()}catch(e){try{await cred.user.delete()}catch(x){}return{error:'name',text:'Ce pseudo vient d\'être pris, choisis-en un autre.'}}
-    me=pub(uid,{name,mail,grade:'Novice',statut:FONDATEURS.includes(k)?'Fondateur':'Joueur',created:Date.now()});emit();
+    me=pub(uid,{name,mail,grade:'Novice',statut:'Joueur',created:Date.now()});emit();
     return{ok:true};
   },
   async login(mail,pw,remember){

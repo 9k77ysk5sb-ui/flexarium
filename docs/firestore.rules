@@ -15,7 +15,7 @@ service cloud.firestore {
       // Un joueur lit sa fiche ; le staff lit toutes les fiches.
       allow read: if signedIn() && (request.auth.uid == uid || myRank() >= 1);
 
-      // Inscription : toujours Novice et Joueur, sauf le pseudo du Fondateur (racc00n).
+      // Inscription : toujours Novice et Joueur.
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name','nameLower','mail','grade','statut','created'])
         && request.resource.data.name is string
@@ -23,8 +23,7 @@ service cloud.firestore {
         && request.resource.data.nameLower == request.resource.data.name.lower()
         && request.resource.data.mail == request.auth.token.email
         && request.resource.data.grade == 'Novice'
-        && (request.resource.data.statut == 'Joueur'
-            || (request.resource.data.statut == 'Fondateur' && request.resource.data.nameLower == 'racc00n'))
+        && request.resource.data.statut == 'Joueur'
         && request.resource.data.created == request.time
         && getAfter(/databases/$(db)/documents/pseudos/$(request.resource.data.nameLower)).data.uid == uid;
 
@@ -36,7 +35,7 @@ service cloud.firestore {
         && (!changed().hasAny(['grade'])
             || (myRank() >= 1 && (myRank() == 3 || myRank() > rk(resource.data.statut) || request.auth.uid == uid)))
         && (!changed().hasAny(['statut'])
-            || (myRank() == 3 && !(resource.data.nameLower == 'racc00n'))
+            || (myRank() == 3 && !(resource.data.nameLower == 'imracc00n'))
             || (myRank() == 2 && rk(resource.data.statut) < 2 && rk(request.resource.data.statut) < 2));
 
       // Un joueur peut supprimer son propre compte.
