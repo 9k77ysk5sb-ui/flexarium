@@ -1,6 +1,6 @@
 /* Comptes Flexarium : Firebase Authentication (e-mail + mot de passe) et Firestore.
    Les mots de passe sont gérés par Firebase : personne, staff compris, ne peut les lire. */
-import {firebaseConfig} from './firebase-config.js';
+import {firebaseConfig} from './firebase-config.js?v=2';
 const V='10.12.5',B=`https://www.gstatic.com/firebasejs/${V}/`;
 const GRADES=['Novice','Apprenti','Soldat','Guerrier','Chevalier','Seigneur','Légende'];
 const STATUTS=['Joueur','Modérateur','Administrateur','Fondateur'];
