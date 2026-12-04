@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.04.8",
-  "notes": "Nouveau menu des métiers",
+  "modpack": "2026.12.04.9",
+  "notes": "Menu des métiers : personnages 3D et nouveaux fonds",
   "launcher": {
     "version": "1.1.0",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest"
@@ -8,15 +8,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.8/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.9/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.8/pluryte-1.0.0.jar",
-      "sha1": "0379ba5b13e801dc79dfa92683ada2d58765d526",
-      "size": 1690139
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.9/pluryte-1.0.0.jar",
+      "sha1": "72982a06d157701ff15b49fd3f8a85dcf6596804",
+      "size": 1392018
     }
   ]
 }
