@@ -10,46 +10,72 @@ service cloud.firestore {
     function grades() { return ['Novice','Apprenti','Soldat','Guerrier','Chevalier','Seigneur','Légende']; }
     function statuts() { return ['Joueur','Modérateur','Administrateur','Fondateur']; }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function d() { return request.resource.data; }
+    function solde(n) { return n is int && n >= 0 && n <= 1000000000; }
 
     match /users/{uid} {
       // Un joueur lit sa fiche ; le staff lit toutes les fiches.
       allow read: if signedIn() && (request.auth.uid == uid || myRank() >= 1);
 
-      // Inscription : toujours Novice et Joueur.
+      // Inscription : toujours Novice, Joueur, 0 argent et 0 gemme.
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name','nameLower','mail','grade','statut','created'])
-        && request.resource.data.name is string
-        && request.resource.data.name.matches('^[A-Za-z0-9_]{3,16}$')
-        && request.resource.data.nameLower == request.resource.data.name.lower()
-        && request.resource.data.mail == request.auth.token.email
-        && request.resource.data.grade == 'Novice'
-        && request.resource.data.statut == 'Joueur'
-        && request.resource.data.created == request.time
-        && getAfter(/databases/$(db)/documents/pseudos/$(request.resource.data.nameLower)).data.uid == uid;
+        && d().keys().hasOnly(['name','nameLower','mail','grade','statut','created','argent','gemmes'])
+        && d().name is string && d().name.matches('^[A-Za-z0-9_]{3,16}$')
+        && d().nameLower == d().name.lower()
+        && d().mail == request.auth.token.email
+        && d().grade == 'Novice' && d().statut == 'Joueur'
+        && d().argent == 0 && d().gemmes == 0
+        && d().created == request.time
+        && getAfter(/databases/$(db)/documents/pseudos/$(d().nameLower)).data.uid == uid;
 
-      // Modifications par le staff : grade et statut seulement.
+      // Le joueur lui-même : programmer ou annuler la suppression (30 jours), mettre à jour son e-mail vérifié.
+      allow update: if signedIn() && request.auth.uid == uid
+        && changed().hasOnly(['deleteAt','mail'])
+        && (!changed().hasAny(['mail']) || d().mail == request.auth.token.email)
+        && (!changed().hasAny(['deleteAt']) || d().deleteAt == null
+            || (d().deleteAt is timestamp
+                && d().deleteAt > request.time + duration.value(29, 'd')
+                && d().deleteAt < request.time + duration.value(31, 'd')));
+
+      // Le staff : grade, statut, argent, gemmes.
       allow update: if signedIn()
-        && changed().hasOnly(['grade','statut'])
-        && request.resource.data.grade in grades()
-        && request.resource.data.statut in statuts()
+        && changed().hasOnly(['grade','statut','argent','gemmes'])
+        && d().grade in grades()
+        && d().statut in statuts()
         && (!changed().hasAny(['grade'])
             || (myRank() >= 1 && (myRank() == 3 || myRank() > rk(resource.data.statut) || request.auth.uid == uid)))
         && (!changed().hasAny(['statut'])
             || (myRank() == 3 && !(resource.data.nameLower == 'imracc00n'))
-            || (myRank() == 2 && rk(resource.data.statut) < 2 && rk(request.resource.data.statut) < 2));
+            || (myRank() == 2 && rk(resource.data.statut) < 2 && rk(d().statut) < 2))
+        && (!changed().hasAny(['argent','gemmes'])
+            || (myRank() >= 2 && solde(d().get('argent', 0)) && solde(d().get('gemmes', 0))));
 
-      // Un joueur peut supprimer son propre compte.
-      allow delete: if signedIn() && request.auth.uid == uid;
+      // La suppression définitive est faite par la tâche automatique (compte de service).
+      allow delete: if false;
+    }
+
+    // Données privées (adresse de facturation) : seul le joueur y a accès.
+    match /private/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && d().keys().hasOnly(['billing','updated'])
+        && d().billing.keys().hasOnly(['nom','adresse','cp','ville','pays'])
+        && d().billing.nom is string && d().billing.nom.size() <= 80
+        && d().billing.adresse is string && d().billing.adresse.size() <= 160
+        && d().billing.cp is string && d().billing.cp.size() <= 12
+        && d().billing.ville is string && d().billing.ville.size() <= 80
+        && d().billing.pays is string && d().billing.pays.size() <= 60
+        && d().updated == request.time;
     }
 
     // Réservation des pseudos (garantit qu'un pseudo est unique). Ne contient que l'identifiant du compte.
     match /pseudos/{p} {
       allow read: if true;
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid'])
-        && request.resource.data.uid == request.auth.uid
+        && d().keys().hasOnly(['uid'])
+        && d().uid == request.auth.uid
         && getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data.nameLower == p;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow delete: if false;
     }
   }
 }

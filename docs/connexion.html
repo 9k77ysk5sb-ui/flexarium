@@ -61,6 +61,19 @@ input[aria-invalid=true]{border-color:var(--bad)}
 .stats dt{color:var(--soft);font-size:13px}
 .stats dd{margin:2px 0 0;font:22px/1.2 Anton,Impact,sans-serif;letter-spacing:.02em}
 .stats dd.st-Moderateur{color:#6fc3ff}.stats dd.st-Administrateur{color:#ff8f80}.stats dd.st-Fondateur{color:var(--gold)}
+.card.wide{width:min(100%,560px)}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats dd.gem{color:#7fe3ff}
+.pending{background:rgba(214,33,27,.14);border:1px solid rgba(255,123,107,.45);border-radius:12px;padding:12px;display:grid;gap:10px}
+.pending[hidden]{display:none}
+.pending p{margin:0;font-size:14px}
+.sec{background:rgba(10,17,40,.6);border:1px solid var(--line);border-radius:12px}
+.sec summary{cursor:pointer;padding:13px 14px;font-weight:600;list-style-position:inside}
+.sec[open] summary{border-bottom:1px solid var(--line)}
+.sec form,.sec>p{padding:12px 14px 14px;margin:0}
+.sec input{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#0b1430;color:var(--ink);font:16px Rubik,sans-serif}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+.ok{color:var(--ok);font-size:14px}
 .staffbtn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .staffbtn[hidden]{display:none}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
@@ -153,14 +166,55 @@ footer{border-top:1px solid var(--line);background:#070c1d;color:var(--soft);fon
     <div id="me" hidden>
       <p class="who">Connecté en tant que <b id="me-name"></b></p>
       <p class="hint" id="me-mail"></p>
+      <div class="pending" id="pending" hidden><p id="pending-t"></p><button type="button" class="btn" id="cancel-del">Annuler la suppression</button></div>
       <dl class="stats">
         <div><dt>Grade</dt><dd id="me-grade"></dd></div>
         <div><dt>Statut</dt><dd id="me-statut"></dd></div>
+        <div><dt>Argent en jeu</dt><dd id="me-argent"></dd></div>
+        <div><dt>Gemmes</dt><dd id="me-gemmes" class="gem"></dd></div>
       </dl>
+      <p class="hint">L'argent et les gemmes viennent du serveur de jeu. Ils seront mis à jour automatiquement dès que le site sera relié au serveur.</p>
       <a class="btn staffbtn" id="me-staff" href="staff.html" hidden>Ouvrir l'espace staff</a>
+
+      <details class="sec">
+        <summary>Changer mon mot de passe</summary>
+        <form id="f-pw" novalidate>
+          <label>Mot de passe actuel<input type="password" id="pw-old" autocomplete="current-password"><span class="err" id="pw-old-e"></span></label>
+          <label>Nouveau mot de passe<input type="password" id="pw-new" autocomplete="new-password"><span class="hint">8 caractères minimum, avec au moins un chiffre.</span><span class="err" id="pw-new-e"></span></label>
+          <button class="btn" type="submit">Enregistrer</button>
+        </form>
+      </details>
+
+      <details class="sec">
+        <summary>Changer mon adresse e-mail</summary>
+        <form id="f-mail" novalidate>
+          <label>Nouvelle adresse e-mail<input type="email" id="mail-new" autocomplete="email"><span class="err" id="mail-new-e"></span></label>
+          <label>Mot de passe actuel<input type="password" id="mail-pw" autocomplete="current-password"><span class="err" id="mail-pw-e"></span></label>
+          <p class="hint">Un lien de confirmation est envoyé à la nouvelle adresse. Le changement se fait quand tu cliques dessus.</p>
+          <button class="btn" type="submit">Envoyer le lien</button>
+        </form>
+      </details>
+
+      <details class="sec" id="sec-bill">
+        <summary>Adresse de facturation</summary>
+        <form id="f-bill" novalidate>
+          <label>Nom complet<input type="text" id="b-nom" autocomplete="name" maxlength="80"></label>
+          <label>Adresse<input type="text" id="b-adresse" autocomplete="street-address" maxlength="160"></label>
+          <div class="two"><label>Code postal<input type="text" id="b-cp" autocomplete="postal-code" maxlength="12"></label><label>Ville<input type="text" id="b-ville" autocomplete="address-level2" maxlength="80"></label></div>
+          <label>Pays<input type="text" id="b-pays" autocomplete="country-name" maxlength="60" value="France"></label>
+          <p class="hint">Visible uniquement par toi. Le staff n'y a pas accès.</p>
+          <button class="btn" type="submit">Enregistrer l'adresse</button>
+        </form>
+      </details>
+
+      <details class="sec">
+        <summary>Moyen de paiement</summary>
+        <p class="hint">Le paiement sera proposé à l'ouverture de la boutique, par un prestataire sécurisé. Flexarium n'enregistrera jamais ta carte bancaire.</p>
+      </details>
+
       <div class="acts"><a class="btn" href="index.html">Aller à l'accueil</a><button type="button" class="btn ghost" id="logout">Se déconnecter</button></div>
       <button type="button" class="link del" id="del">Supprimer mon compte</button>
-      <div class="delbox" id="delbox" hidden><p>Supprimer définitivement ce compte ? Le pseudo redeviendra libre. Confirme avec ton mot de passe.</p><input type="password" id="del-pw" autocomplete="current-password" aria-label="Mot de passe"><span class="err" id="del-pw-e"></span><div class="acts"><button type="button" class="btn ghost" id="del-no">Annuler</button><button type="button" class="btn danger" id="del-ok">Supprimer</button></div></div>
+      <div class="delbox" id="delbox" hidden><p>Ton compte et toutes tes données seront supprimés définitivement dans 30 jours. Tu peux annuler jusque-là en te reconnectant. Confirme avec ton mot de passe.</p><input type="password" id="del-pw" autocomplete="current-password" aria-label="Mot de passe"><span class="err" id="del-pw-e"></span><div class="acts"><button type="button" class="btn ghost" id="del-no">Annuler</button><button type="button" class="btn danger" id="del-ok">Programmer la suppression</button></div></div>
     </div>
     <p class="test">Ton mot de passe est chiffré : personne ne peut le lire, pas même le staff.</p>
   </section>
@@ -168,7 +222,7 @@ footer{border-top:1px solid var(--line);background:#070c1d;color:var(--soft);fon
 
 <footer>Flexarium, serveur Minecraft PvP Faction. Non affilié à Mojang ni Microsoft.</footer>
 
-<script type="module" src="auth.js?v=3"></script>
+<script type="module" src="auth.js?v=4"></script>
 <script>
 {
 const start=()=>{
@@ -186,11 +240,29 @@ const start=()=>{
 
   const err=(id,t)=>{$(id+'-e').textContent=t||'';const f=$(id);if(f)f.setAttribute('aria-invalid',t?'true':'false');return !t};
   const A=window.FlxAuth;
-  const render=()=>{const u=A.current();const on=!!u;$('me').hidden=!on;document.querySelector('.tabs').hidden=on;if(on){$('f-in').hidden=true;$('f-up').hidden=true;$('me-name').textContent=u.name;$('me-mail').textContent=u.mail;$('me-grade').textContent=u.grade;const st=$('me-statut');st.textContent=u.statut;st.className='st-'+u.statut.normalize('NFD').replace(/[\u0300-\u036f]/g,'');$('me-staff').hidden=!u.staff;$('t').textContent='Bienvenue';}else{$('t').textContent='Mon compte';show(location.hash==='#inscription'?'up':'in')}};
-  $('del').onclick=()=>{$('delbox').hidden=false;$('del').hidden=true;$('del-no').focus()};
+  const nf=n=>Number(n||0).toLocaleString('fr-FR');
+  const fdate=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  let billLoaded=false;
+  const render=()=>{const u=A.current();const on=!!u;$('me').hidden=!on;document.querySelector('.tabs').hidden=on;document.querySelector('.card').classList.toggle('wide',on);
+    if(on){$('f-in').hidden=true;$('f-up').hidden=true;$('me-name').textContent=u.name;$('me-mail').textContent=u.mail;$('me-grade').textContent=u.grade;const st=$('me-statut');st.textContent=u.statut;st.className='st-'+u.statut.normalize('NFD').replace(/[̀-ͯ]/g,'');
+      $('me-argent').textContent=nf(u.argent)+' $';$('me-gemmes').textContent=nf(u.gemmes);
+      $('me-staff').hidden=!u.staff;$('t').textContent='Bienvenue';
+      const p=u.deleteAt>Date.now();$('pending').hidden=!p;$('del').hidden=p;if(p){$('delbox').hidden=true;$('pending-t').textContent=`Suppression programmée : ton compte et toutes tes données seront effacés le ${fdate(u.deleteAt)}.`}
+    }else{billLoaded=false;$('t').textContent='Mon compte';show(location.hash==='#inscription'?'up':'in')}};
+  $('del').onclick=()=>{$('delbox').hidden=false;$('del').hidden=true;$('del-pw').focus()};
   $('del-no').onclick=()=>{$('delbox').hidden=true;$('del').hidden=false};
-  $('del-ok').onclick=async()=>{const why=await A.deleteSelf($('del-pw').value);if(why){err('del-pw',why);return}err('del-pw','');$('del-pw').value='';$('delbox').hidden=true;$('del').hidden=false;msg.textContent='Ton compte a été supprimé.'};
+  $('del-ok').onclick=async()=>{const why=await A.deleteSelf($('del-pw').value);if(why){err('del-pw',why);return}err('del-pw','');$('del-pw').value='';msg.textContent='Suppression programmée dans 30 jours. Tu peux l\'annuler ici à tout moment d\'ici là.'};
+  $('cancel-del').onclick=async()=>{const why=await A.cancelDelete();msg.textContent=why||'Suppression annulée : ton compte est conservé.'};
   $('logout').onclick=async()=>{await A.logout();msg.textContent='Tu es déconnecté.'};
+  $('f-pw').addEventListener('submit',async e=>{e.preventDefault();const o=$('pw-old').value,n=$('pw-new').value;
+    if(!err('pw-old',o?'':'Indique ton mot de passe actuel.')|!err('pw-new',n.length>=8&&/\d/.test(n)?'':'8 caractères minimum, avec au moins un chiffre.'))return;
+    const why=await A.changePassword(o,n);if(why){err('pw-old',why);return}$('pw-old').value='';$('pw-new').value='';msg.textContent='Mot de passe modifié.'});
+  $('f-mail').addEventListener('submit',async e=>{e.preventDefault();const m=$('mail-new').value.trim(),p=$('mail-pw').value;
+    if(!err('mail-new',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)?'':'Adresse e-mail invalide.')|!err('mail-pw',p?'':'Indique ton mot de passe actuel.'))return;
+    const why=await A.changeEmail(p,m);if(why){err(why.startsWith('Mot de passe')||why.startsWith('Trop')?'mail-pw':'mail-new',why);return}$('mail-pw').value='';msg.textContent=`Lien envoyé à ${m}. Clique dessus pour valider, puis reconnecte-toi avec ta nouvelle adresse.`});
+  const B=['nom','adresse','cp','ville','pays'];
+  $('sec-bill').addEventListener('toggle',async()=>{if(!$('sec-bill').open||billLoaded)return;billLoaded=true;const b=await A.getBilling();if(b)B.forEach(k=>$('b-'+k).value=b[k]||'')});
+  $('f-bill').addEventListener('submit',async e=>{e.preventDefault();const b={};B.forEach(k=>b[k]=$('b-'+k).value.trim());const why=await A.saveBilling(b);msg.textContent=why||'Adresse de facturation enregistrée.'});
 
   $('f-in').addEventListener('submit',async e=>{e.preventDefault();
     const a=err('in-id',$('in-id').value.trim()?'':'Indique ton adresse e-mail.');

@@ -55,7 +55,10 @@ tr.me td{background:rgba(255,178,36,.06)}
 .who b{display:block}
 .who small{color:var(--soft);font-size:13px;overflow-wrap:anywhere}
 .date{white-space:nowrap;color:var(--soft);font-size:14px}
-td select{min-height:40px;width:100%;min-width:140px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:var(--bg3);color:var(--ink);font:15px Rubik,sans-serif}
+td select{min-height:40px;width:100%;min-width:118px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:var(--bg3);color:var(--ink);font:15px Rubik,sans-serif}
+input.num{width:92px;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:var(--bg3);color:var(--ink);font:15px Rubik,sans-serif;text-align:right}
+input.num:disabled{opacity:.55}
+.delw{display:block;color:#ff8f80!important}
 td select:disabled{opacity:.55;cursor:not-allowed}
 .badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:1px}
 .b-Moderateur{background:rgba(111,195,255,.16);color:var(--mod)}
@@ -116,7 +119,7 @@ td select:disabled{opacity:.55;cursor:not-allowed}
     </div>
     <div class="tbl">
       <table>
-        <thead><tr><th>Joueur</th><th>Inscrit le</th><th>Grade</th><th>Statut</th><th>Mot de passe</th></tr></thead>
+        <thead><tr><th>Joueur</th><th>Inscrit le</th><th>Grade</th><th>Statut</th><th>Argent</th><th>Gemmes</th><th>Mot de passe</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
       <p class="empty" id="empty" hidden>Aucun compte ne correspond.</p>
@@ -142,7 +145,7 @@ td select:disabled{opacity:.55;cursor:not-allowed}
   </div>
 </div>
 
-<script type="module" src="auth.js?v=3"></script>
+<script type="module" src="auth.js?v=4"></script>
 <script>
 {
   const $=id=>document.getElementById(id);
@@ -150,7 +153,7 @@ td select:disabled{opacity:.55;cursor:not-allowed}
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
   let tt;const toast=(t,bad)=>{const e=$('toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>e.className='toast',3000)};
-  const RULES={1:'En tant que Modérateur, tu peux modifier le grade des joueurs. Les statuts sont gérés par les Administrateurs et Fondateurs.',2:'En tant qu\'Administrateur, tu peux modifier les grades, nommer des Modérateurs et envoyer un e-mail de réinitialisation de mot de passe.',3:'En tant que Fondateur, tu peux tout modifier, y compris nommer des Administrateurs et d\'autres Fondateurs.'};
+  const RULES={1:'En tant que Modérateur, tu peux modifier le grade des joueurs. Les statuts sont gérés par les Administrateurs et Fondateurs.',2:'En tant qu\'Administrateur, tu peux modifier les grades, l\'argent et les gemmes, nommer des Modérateurs et envoyer un e-mail de réinitialisation de mot de passe.',3:'En tant que Fondateur, tu peux tout modifier, y compris nommer des Administrateurs et d\'autres Fondateurs.'};
   const start=()=>{
     const A=window.FlxAuth;let all=[],loaded=false,target=null;
     A.STATUTS.slice(1).forEach(s=>$('f').insertAdjacentHTML('beforeend',`<option value="${s}">${s}</option>`));
@@ -172,22 +175,24 @@ td select:disabled{opacity:.55;cursor:not-allowed}
       $('empty').hidden=rows.length>0;$('empty').textContent=loaded?'Aucun compte ne correspond.':'Chargement des comptes…';
       $('rows').innerHTML=rows.map(x=>{
         const gOk=!A.can(me,x,'grade',x.grade);
-        const sOpts=A.STATUTS.map(s=>{const ok=s===x.statut||!A.can(me,x,'statut',s);return `<option value="${esc(s)}"${s===x.statut?' selected':''}${ok?'':' disabled'}>${s==='Joueur'?'Joueur (pas staff)':esc(s)}</option>`}).join('');
+        const sOpts=A.STATUTS.map(s=>{const ok=s===x.statut||!A.can(me,x,'statut',s);return `<option value="${esc(s)}"${s===x.statut?' selected':''}${ok?'':' disabled'}>${esc(s)}</option>`}).join('');
         const sOk=A.STATUTS.some(s=>s!==x.statut&&!A.can(me,x,'statut',s));
         const id=esc(x.id);
         return `<tr class="${x.id===me.id?'me':''}">
-          <td data-l="Joueur"><div class="who"><span class="av">${esc(x.name[0].toUpperCase())}</span><div><b>${esc(x.name)}${x.staff?`<span class="badge b-${plain(x.statut)}">${esc(x.statut)}</span>`:''}${x.id===me.id?' <small>(toi)</small>':''}</b><small>${esc(x.mail)}</small></div></div></td>
+          <td data-l="Joueur"><div class="who"><span class="av">${esc(x.name[0].toUpperCase())}</span><div><b>${esc(x.name)}${x.staff?`<span class="badge b-${plain(x.statut)}">${esc(x.statut)}</span>`:''}${x.id===me.id?' <small>(toi)</small>':''}</b><small>${esc(x.mail)}</small>${x.deleteAt>Date.now()?`<small class="delw">Suppression le ${fmt(x.deleteAt)}</small>`:''}</div></div></td>
           <td data-l="Inscrit le" class="date">${fmt(x.created)}</td>
           <td data-l="Grade"><select data-id="${id}" data-k="grade" aria-label="Grade de ${esc(x.name)}"${gOk?'':' disabled'}>${A.GRADES.map(g=>`<option${g===x.grade?' selected':''}>${esc(g)}</option>`).join('')}</select></td>
           <td data-l="Statut"><select data-id="${id}" data-k="statut" aria-label="Statut de ${esc(x.name)}"${sOk?'':' disabled'}>${sOpts}</select></td>
+          ${['argent','gemmes'].map(k=>`<td data-l="${k==='argent'?'Argent':'Gemmes'}"><input class="num" type="number" min="0" step="1" inputmode="numeric" data-id="${id}" data-k="${k}" value="${x[k]}" aria-label="${k==='argent'?'Argent':'Gemmes'} de ${esc(x.name)}"${A.can(me,x,k,x[k])?' disabled':''}></td>`).join('')}
           <td data-l="Mot de passe">${A.canReset(me,x)?'<span class="mute">Chiffré</span>':`<button type="button" class="btn sm" data-reset="${id}">Réinitialiser</button>`}</td>
         </tr>`}).join('');
     };
     const load=async()=>{const me=A.current();if(!me||!me.staff){render();return}try{all=await A.list();loaded=true}catch(e){toast('Lecture des comptes refusée ('+(e.code||e.message)+').',true)}render()};
     $('rows').addEventListener('change',async e=>{
-      const s=e.target.closest('select');if(!s)return;const x=all.find(a=>a.id===s.dataset.id);if(!x)return;
-      s.disabled=true;const why=await A.update(x,s.dataset.k,s.value);
-      if(why)toast(why,true);else{x[s.dataset.k]=s.value;if(s.dataset.k==='statut')x.staff=A.rank(s.value)>0;toast(s.dataset.k==='statut'&&s.value==='Joueur'?`${x.name} n'est plus staff.`:`${x.name} est maintenant ${s.value}.`)}
+      const s=e.target.closest('select,input.num');if(!s)return;const x=all.find(a=>a.id===s.dataset.id);if(!x)return;
+      const isNum=s.matches('input');const val=isNum?Math.floor(Number(s.value)):s.value;if(isNum&&!(Number.isInteger(val)&&val>=0)){toast('Montant invalide.',true);render();return}
+      s.disabled=true;const why=await A.update(x,s.dataset.k,val);
+      if(why)toast(why,true);else{x[s.dataset.k]=val;if(s.dataset.k==='statut')x.staff=A.rank(s.value)>0;toast(s.dataset.k==='statut'&&s.value==='Joueur'?`${x.name} n'est plus staff.`:(isNum?`${s.dataset.k==='argent'?'Argent':'Gemmes'} de ${x.name} : ${val.toLocaleString('fr-FR')}.`:`${x.name} est maintenant ${val}.`))}
       render();
     });
     const close=()=>{$('modal').hidden=true;target=null};
