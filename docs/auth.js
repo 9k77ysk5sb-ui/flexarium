@@ -1,93 +1,94 @@
-/* Comptes de test Flexarium : tout reste dans le navigateur (localStorage), rien n'est envoyé. */
-window.FlxAuth=(()=>{
-  const mem={};
-  const store=k=>{try{const s=window[k];s.setItem('flx-t','1');s.removeItem('flx-t');return s}catch(e){return{getItem:x=>mem[k+x]??null,setItem:(x,v)=>{mem[k+x]=String(v)},removeItem:x=>{delete mem[k+x]}}}};
-  const L=store('localStorage'),S=store('sessionStorage');
-  const read=(s,k,d)=>{try{return JSON.parse(s.getItem(k))??d}catch(e){return d}};
-  const GRADES=['Novice','Apprenti','Soldat','Guerrier','Chevalier','Seigneur','Légende'];
-  /* Statut : Joueur n'est pas staff. Rang = pouvoir. */
-  const STATUTS=['Joueur','Modérateur','Administrateur','Fondateur'];
-  /* Pseudos Fondateurs (en minuscules). Tout autre nouveau compte est Joueur et Novice. */
-  const FONDATEURS=['racc00n'];
-  const rank=s=>Math.max(0,STATUTS.indexOf(s));
-  const save=a=>L.setItem('flx-accounts',JSON.stringify(a));
-  const accounts=()=>{
-    const a=read(L,'flx-accounts',{});let ch=false;
-    for(const x of Object.values(a)){if(!x.grade){x.grade='Novice';ch=true}if(!STATUTS.includes(x.statut)){x.statut='Joueur';ch=true}}
-    /* Migration : l'ancien « premier compte = Fondateur » est retiré. */
-    const list=Object.values(a).sort((p,q)=>(p.created||0)-(q.created||0));
-    for(const x of list){
-      if(!x.v2){if(x.statut==='Fondateur'&&!FONDATEURS.includes(x.name.toLowerCase()))x.statut='Joueur';x.v2=true;ch=true}
-      if(FONDATEURS.includes(x.name.toLowerCase())&&x.statut!=='Fondateur'){x.statut='Fondateur';ch=true}
+/* Comptes Flexarium : Firebase Authentication (e-mail + mot de passe) et Firestore.
+   Les mots de passe sont gérés par Firebase : personne, staff compris, ne peut les lire. */
+import {firebaseConfig} from './firebase-config.js';
+const V='10.12.5',B=`https://www.gstatic.com/firebasejs/${V}/`;
+const GRADES=['Novice','Apprenti','Soldat','Guerrier','Chevalier','Seigneur','Légende'];
+const STATUTS=['Joueur','Modérateur','Administrateur','Fondateur'];
+const FONDATEURS=['racc00n'];
+const rank=s=>Math.max(0,STATUTS.indexOf(s));
+let me=null,subs=[],fb=null,resolveReady;
+const ready=new Promise(r=>resolveReady=r);
+const emit=()=>subs.forEach(f=>{try{f(me)}catch(e){console.error(e)}});
+const pub=(id,d)=>({id,name:d.name,mail:d.mail,grade:d.grade||'Novice',statut:STATUTS.includes(d.statut)?d.statut:'Joueur',created:d.created?.toMillis?.()||d.created||0,staff:rank(d.statut)>0});
+const ERR={'auth/email-already-in-use':['mail','Cette adresse e-mail a déjà un compte.'],'auth/invalid-email':['mail','Adresse e-mail invalide.'],'auth/weak-password':['pw','Mot de passe trop faible.'],'auth/too-many-requests':['pw','Trop d\'essais. Réessaie dans quelques minutes.'],'auth/network-request-failed':['pw','Pas de connexion internet.']};
+const say=e=>{const x=ERR[e?.code];return x?{error:x[0],text:x[1]}:{error:'pw',text:'Erreur : '+(e?.code||e?.message||'inconnue')}};
+
+async function boot(){
+  if(!firebaseConfig){resolveReady(false);return}
+  const [app,auth,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const a=app.initializeApp(firebaseConfig);
+  fb={auth,fs,A:auth.getAuth(a),D:fs.getFirestore(a)};
+  fb.A.languageCode='fr';
+  let first=true;
+  auth.onAuthStateChanged(fb.A,async u=>{
+    me=null;
+    if(u){try{const s=await fs.getDoc(fs.doc(fb.D,'users',u.uid));if(s.exists())me=pub(u.uid,s.data())}catch(e){console.error(e)}}
+    emit();if(first){first=false;resolveReady(true)}
+  });
+}
+boot().catch(e=>{console.error(e);resolveReady(false)});
+
+const api={
+  GRADES,STATUTS,rank,ready,
+  enabled:()=>!!fb,
+  current:()=>me,
+  onChange(f){subs.push(f)},
+  async signup(name,mail,pw){
+    if(!fb)return{error:'pw',text:'Les comptes ne sont pas encore ouverts.'};
+    const {auth,fs,A,D}=fb,k=name.toLowerCase();
+    try{if((await fs.getDoc(fs.doc(D,'pseudos',k))).exists())return{error:'name',text:'Ce pseudo a déjà un compte.'}}catch(e){return say(e)}
+    let cred;
+    try{await auth.setPersistence(A,auth.browserLocalPersistence);cred=await auth.createUserWithEmailAndPassword(A,mail,pw)}catch(e){return say(e)}
+    const uid=cred.user.uid,b=fs.writeBatch(D);
+    b.set(fs.doc(D,'users',uid),{name,nameLower:k,mail,grade:'Novice',statut:FONDATEURS.includes(k)?'Fondateur':'Joueur',created:fs.serverTimestamp()});
+    b.set(fs.doc(D,'pseudos',k),{uid});
+    try{await b.commit()}catch(e){try{await cred.user.delete()}catch(x){}return{error:'name',text:'Ce pseudo vient d\'être pris, choisis-en un autre.'}}
+    me=pub(uid,{name,mail,grade:'Novice',statut:FONDATEURS.includes(k)?'Fondateur':'Joueur',created:Date.now()});emit();
+    return{ok:true};
+  },
+  async login(mail,pw,remember){
+    if(!fb)return{error:true};
+    const {auth,A}=fb;
+    try{await auth.setPersistence(A,remember?auth.browserLocalPersistence:auth.browserSessionPersistence);await auth.signInWithEmailAndPassword(A,mail.trim(),pw)}
+    catch(e){return{error:true,text:e.code==='auth/too-many-requests'?'Trop d\'essais. Réessaie dans quelques minutes.':'E-mail ou mot de passe incorrect.'}}
+    await new Promise(r=>{const t=setInterval(()=>{if(me){clearInterval(t);r()}},50);setTimeout(()=>{clearInterval(t);r()},4000)});
+    return{ok:true};
+  },
+  async logout(){if(fb)await fb.auth.signOut(fb.A)},
+  async forgot(mail){if(!fb)return'Les comptes ne sont pas encore ouverts.';try{await fb.auth.sendPasswordResetEmail(fb.A,mail.trim());return''}catch(e){return e.code==='auth/invalid-email'?'Adresse e-mail invalide.':''}},
+  async deleteSelf(pw){
+    if(!fb)return'Les comptes ne sont pas encore ouverts.';const {auth,fs,A,D}=fb,u=A.currentUser;if(!u||!me)return'Tu n\'es plus connecté.';
+    try{await auth.reauthenticateWithCredential(u,auth.EmailAuthProvider.credential(u.email,pw))}catch(e){return'Mot de passe incorrect.'}
+    if(me.statut==='Fondateur'&&FONDATEURS.includes(me.name.toLowerCase()))return'Le compte Fondateur principal ne peut pas être supprimé ici.';
+    try{const b=fs.writeBatch(D);b.delete(fs.doc(D,'pseudos',me.name.toLowerCase()));b.delete(fs.doc(D,'users',u.uid));await b.commit();await u.delete()}catch(e){return'Suppression impossible : '+(e.code||e.message)}
+    return'';
+  },
+  async list(){
+    const {fs,D}=fb;const s=await fs.getDocs(fs.collection(D,'users'));
+    return s.docs.map(d=>pub(d.id,d.data())).sort((p,q)=>p.created-q.created);
+  },
+  /* Règles (les mêmes sont imposées par Firestore) : Modo = grades ; Admin = grades + statut jusqu'à Modérateur sur rang inférieur ; Fondateur = tout. */
+  can(m,t,field,value){
+    const r=rank(m.statut),tr=rank(t.statut);
+    if(r<1)return'Réservé au staff.';
+    if(field==='grade')return GRADES.includes(value)?(r===3||r>tr||m.id===t.id?'':'Tu ne peux pas modifier un membre de rang égal ou supérieur.'):'Grade inconnu.';
+    if(field==='statut'){
+      if(r<2)return'Seuls les Administrateurs et Fondateurs changent les statuts.';
+      if(!STATUTS.includes(value))return'Statut inconnu.';
+      if(r===3)return t.statut==='Fondateur'&&FONDATEURS.includes(t.name.toLowerCase())&&value!=='Fondateur'?'Le Fondateur principal reste Fondateur.':'';
+      if(tr>=r)return'Tu ne peux pas modifier un membre de rang égal ou supérieur.';
+      if(rank(value)>=r)return'Tu ne peux pas donner un statut égal ou supérieur au tien.';
+      return'';
     }
-    if(ch)save(a);return a;
-  };
-  const hash=async p=>{
-    const data=new TextEncoder().encode('flexarium:'+p);
-    if(window.crypto?.subtle){const b=await crypto.subtle.digest('SHA-256',data);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-    let h=5381;for(const c of data)h=(h*33^c)>>>0;return 'd'+h.toString(16);
-  };
-  const pub=x=>({name:x.name,mail:x.mail,grade:x.grade,statut:x.statut,created:x.created,staff:rank(x.statut)>0});
-  const api={
-    GRADES,STATUTS,rank,
-    current(){const s=read(S,'flx-session',null)||read(L,'flx-session',null);if(!s)return null;const x=accounts()[s.name.toLowerCase()];if(!x){api.logout();return null}return pub(x)},
-    list(){return Object.values(accounts()).sort((p,q)=>(p.created||0)-(q.created||0)).map(pub)},
-    async signup(name,mail,pw){
-      const a=accounts(),k=name.toLowerCase();
-      if(a[k])return{error:'name',text:'Ce pseudo a déjà un compte.'};
-      if(Object.values(a).some(x=>x.mail.toLowerCase()===mail.toLowerCase()))return{error:'mail',text:'Cette adresse e-mail est déjà utilisée.'};
-      a[k]={name,mail,hash:await hash(pw),created:Date.now(),grade:'Novice',statut:FONDATEURS.includes(k)?'Fondateur':'Joueur',v2:true};
-      save(a);L.setItem('flx-session',JSON.stringify({name}));
-      return{ok:true};
-    },
-    async login(id,pw,remember){
-      const a=accounts(),q=id.trim().toLowerCase();
-      const acc=a[q]||Object.values(a).find(x=>x.mail.toLowerCase()===q);
-      if(!acc||acc.hash!==await hash(pw))return{error:true};
-      (remember?L:S).setItem('flx-session',JSON.stringify({name:acc.name}));
-      return{ok:true};
-    },
-    deleteSelf(){const me=api.current();if(!me)return false;const a=accounts();delete a[me.name.toLowerCase()];save(a);api.logout();return true},
-    logout(){L.removeItem('flx-session');S.removeItem('flx-session')},
-    /* Règles : seul le staff modifie. Modérateur : grades seulement. Administrateur : grades + statut jusqu'à Modérateur, sur les comptes de rang inférieur. Fondateur : tout, sauf retirer le dernier Fondateur. */
-    can(me,target,field,value){
-      const r=rank(me.statut),t=rank(target.statut);
-      if(r<1)return 'Réservé au staff.';
-      if(field==='grade')return GRADES.includes(value)?(r>t||me.name===target.name||r===3?'':'Tu ne peux pas modifier un membre de rang égal ou supérieur.'):'Grade inconnu.';
-      if(field==='statut'){
-        if(r<2)return 'Seuls les Administrateurs et Fondateurs changent les statuts.';
-        if(!STATUTS.includes(value))return 'Statut inconnu.';
-        if(r===3){if(target.statut==='Fondateur'&&value!=='Fondateur'&&api.list().filter(x=>x.statut==='Fondateur').length<2)return 'Il faut garder au moins un Fondateur.';return ''}
-        if(t>=r)return 'Tu ne peux pas modifier un membre de rang égal ou supérieur.';
-        if(rank(value)>=r)return 'Tu ne peux pas donner un statut égal ou supérieur au tien.';
-        return '';
-      }
-      return 'Champ inconnu.';
-    },
-    /* Ajoute des joueurs fictifs pour tester l'espace staff (mot de passe : test1234). */
-    async seed(){
-      const a=accounts();const h=await hash('test1234');let n=0,t=Date.now();
-      for(const [name,grade] of [['Kaelis_','Chevalier'],['BriseRoc','Guerrier'],['Mira_Nova','Apprenti'],['Tonnerre42','Novice'],['LunaPvP','Soldat']]){
-        const k=name.toLowerCase();if(a[k])continue;a[k]={name,mail:k+'@exemple.fr',hash:h,created:t+(++n),grade,statut:'Joueur'};
-      }
-      save(a);return n;
-    },
-    /* Réinitialisation par le staff : Administrateur sur rang inférieur, Fondateur sur tous. Renvoie un mot de passe temporaire. */
-    canReset(me,target){const r=rank(me.statut),t=rank(target.statut);if(me.name===target.name)return 'Change ton propre mot de passe depuis Mon compte.';if(r<2)return 'Réservé aux Administrateurs et Fondateurs.';if(r<3&&t>=r)return 'Tu ne peux pas réinitialiser un membre de rang égal ou supérieur.';return ''},
-    async reset(name){
-      const me=api.current();if(!me)return{error:'Tu n\'es plus connecté.'};
-      const a=accounts(),x=a[name.toLowerCase()];if(!x)return{error:'Compte introuvable.'};
-      const why=api.canReset(me,pub(x));if(why)return{error:why};
-      const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=new Uint32Array(10);crypto.getRandomValues(r);
-      const pw=[...r].map(v=>c[v%c.length]).join('');
-      x.hash=await hash(pw);x.mustChange=true;save(a);return{pw};
-    },
-    update(name,field,value){
-      const me=api.current();if(!me)return 'Tu n\'es plus connecté.';
-      const a=accounts(),x=a[name.toLowerCase()];if(!x)return 'Compte introuvable.';
-      const why=api.can(me,pub(x),field,value);if(why)return why;
-      x[field]=value;save(a);return '';
-    }
-  };
-  return api;
-})();
+    return'Champ inconnu.';
+  },
+  async update(t,field,value){
+    const why=api.can(me,t,field,value);if(why)return why;
+    try{await fb.fs.updateDoc(fb.fs.doc(fb.D,'users',t.id),{[field]:value});if(t.id===me.id){me={...me,[field]:value,staff:field==='statut'?rank(value)>0:me.staff};emit()}return''}catch(e){return'Refusé par le serveur ('+(e.code||e.message)+').'}
+  },
+  canReset(m,t){if(m.id===t.id)return'Utilise « Mot de passe oublié » pour ton propre compte.';const r=rank(m.statut);if(r<2)return'Réservé aux Administrateurs et Fondateurs.';if(r<3&&rank(t.statut)>=r)return'Tu ne peux pas réinitialiser un membre de rang égal ou supérieur.';return''},
+  async sendReset(t){const why=api.canReset(me,t);if(why)return why;try{await fb.auth.sendPasswordResetEmail(fb.A,t.mail);return''}catch(e){return'Envoi impossible ('+(e.code||e.message)+').'}}
+};
+window.FlxAuth=api;
+window.dispatchEvent(new Event('flx-auth'));
+export default api;

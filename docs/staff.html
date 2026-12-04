@@ -107,7 +107,7 @@ td select:disabled{opacity:.55;cursor:not-allowed}
   <main id="comptes">
     <div class="top">
       <div><h1>Comptes</h1><p>Les joueurs inscrits, leur grade et leur statut.</p></div>
-      <button type="button" class="btn" id="seed">Ajouter des joueurs de test</button>
+      
     </div>
     <div class="tally" id="tally"></div>
     <div class="tools">
@@ -122,8 +122,7 @@ td select:disabled{opacity:.55;cursor:not-allowed}
       <p class="empty" id="empty" hidden>Aucun compte ne correspond.</p>
     </div>
     <p class="note" id="rules"></p>
-    <p class="note">Mode test : les comptes restent dans ce navigateur. Les joueurs de test ont le mot de passe test1234.</p>
-  </main>
+      </main>
 </div>
 
 <div class="layout" id="denied" hidden>
@@ -139,70 +138,69 @@ td select:disabled{opacity:.55;cursor:not-allowed}
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="m-t">
     <h2 id="m-t">Réinitialiser le mot de passe</h2>
     <p id="m-q"></p>
-    <div id="m-res" hidden><p class="lbl">Mot de passe temporaire</p><div class="pwbox"><code id="m-pw"></code><button type="button" class="btn sm" id="m-copy">Copier</button></div><p class="mute">Donne-le au joueur. Il ne sera plus affiché après fermeture : seul le chiffré est gardé.</p></div>
-    <div class="acts"><button type="button" class="btn" id="m-no">Annuler</button><button type="button" class="btn main" id="m-ok">Réinitialiser</button></div>
+    <div class="acts"><button type="button" class="btn" id="m-no">Annuler</button><button type="button" class="btn main" id="m-ok">Envoyer l'e-mail</button></div>
   </div>
 </div>
 
-<script src="auth.js"></script>
+<script type="module" src="auth.js"></script>
 <script>
 {
-  const A=window.FlxAuth,$=id=>document.getElementById(id);
+  const $=id=>document.getElementById(id);
   const plain=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
-  let tt;const toast=(t,bad)=>{const e=$('toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>e.className='toast',2400)};
-  A.STATUTS.slice(1).forEach(s=>$('f').insertAdjacentHTML('beforeend',`<option value="${s}">${s}</option>`));
-  $('f').insertAdjacentHTML('beforeend','<option value="Joueur">Joueurs (pas staff)</option>');
-
-  const RULES={1:'En tant que Modérateur, tu peux modifier le grade des joueurs. Les statuts sont gérés par les Administrateurs et Fondateurs.',2:'En tant qu\'Administrateur, tu peux modifier les grades et nommer des Modérateurs.',3:'En tant que Fondateur, tu peux tout modifier, y compris nommer des Administrateurs et d\'autres Fondateurs.'};
-
-  const render=()=>{
-    const me=A.current();
-    $('chip').hidden=!me;
-    if(me){$('chip-av').textContent=me.name[0].toUpperCase();$('chip-name').textContent=me.name}
-    if(!me||!me.staff){$('panel').hidden=true;$('denied').hidden=false;$('deny-txt').textContent=me?'Ton statut actuel est Joueur. Cette page est visible uniquement par les Modérateurs, Administrateurs et Fondateurs.':'Connecte-toi avec un compte staff pour accéder à cette page.';return}
-    $('panel').hidden=false;$('denied').hidden=true;
-    const all=A.list();
-    $('n-acc').textContent=all.length;
-    $('rules').textContent=RULES[A.rank(me.statut)];
-    const c=s=>all.filter(x=>x.statut===s).length;
-    $('tally').innerHTML=[['Comptes',all.length],['Staff',all.filter(x=>x.staff).length],['Modérateurs',c('Modérateur')],['Administrateurs',c('Administrateur')],['Fondateurs',c('Fondateur')]].map(([l,n])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
-    const q=$('q').value.trim().toLowerCase(),f=$('f').value;
-    const rows=all.filter(x=>(!q||x.name.toLowerCase().includes(q)||x.mail.toLowerCase().includes(q))&&(!f||(f==='staff'?x.staff:x.statut===f)));
-    $('empty').hidden=rows.length>0;
-    $('rows').innerHTML=rows.map(x=>{
-      const gOk=!A.can(me,x,'grade',x.grade);
-      const sOpts=A.STATUTS.map(s=>{const ok=s===x.statut||!A.can(me,x,'statut',s);return `<option value="${esc(s)}"${s===x.statut?' selected':''}${ok?'':' disabled'}>${s==='Joueur'?'Joueur (pas staff)':esc(s)}</option>`}).join('');
-      const sOk=A.STATUTS.some(s=>s!==x.statut&&!A.can(me,x,'statut',s));
-      return `<tr class="${x.name===me.name?'me':''}">
-        <td data-l="Joueur"><div class="who"><span class="av">${esc(x.name[0].toUpperCase())}</span><div><b>${esc(x.name)}${x.staff?`<span class="badge b-${plain(x.statut)}">${esc(x.statut)}</span>`:''}${x.name===me.name?' <small>(toi)</small>':''}</b><small>${esc(x.mail)}</small></div></div></td>
-        <td data-l="Inscrit le" class="date">${fmt(x.created)}</td>
-        <td data-l="Grade"><select data-n="${esc(x.name)}" data-k="grade" aria-label="Grade de ${esc(x.name)}"${gOk?'':' disabled'}>${A.GRADES.map(g=>`<option${g===x.grade?' selected':''}>${esc(g)}</option>`).join('')}</select></td>
-        <td data-l="Statut"><select data-n="${esc(x.name)}" data-k="statut" aria-label="Statut de ${esc(x.name)}"${sOk?'':' disabled'}>${sOpts}</select></td>
-        <td data-l="Mot de passe">${A.canReset(me,x)?'<span class="mute">Chiffré</span>':`<button type="button" class="btn sm" data-reset="${esc(x.name)}">Réinitialiser</button>`}</td>
-      </tr>`}).join('');
+  let tt;const toast=(t,bad)=>{const e=$('toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>e.className='toast',3000)};
+  const RULES={1:'En tant que Modérateur, tu peux modifier le grade des joueurs. Les statuts sont gérés par les Administrateurs et Fondateurs.',2:'En tant qu\'Administrateur, tu peux modifier les grades, nommer des Modérateurs et envoyer un e-mail de réinitialisation de mot de passe.',3:'En tant que Fondateur, tu peux tout modifier, y compris nommer des Administrateurs et d\'autres Fondateurs.'};
+  const start=()=>{
+    const A=window.FlxAuth;let all=[],loaded=false,target=null;
+    A.STATUTS.slice(1).forEach(s=>$('f').insertAdjacentHTML('beforeend',`<option value="${s}">${s}</option>`));
+    $('f').insertAdjacentHTML('beforeend','<option value="Joueur">Joueurs (pas staff)</option>');
+    const denied=t=>{$('panel').hidden=true;$('denied').hidden=false;$('deny-txt').textContent=t};
+    const render=()=>{
+      const me=A.current();
+      $('chip').hidden=!me;
+      if(me){$('chip-av').textContent=me.name[0].toUpperCase();$('chip-name').textContent=me.name}
+      if(!A.enabled())return denied('Les comptes ne sont pas encore ouverts.');
+      if(!me||!me.staff)return denied(me?'Ton statut actuel est Joueur. Cette page est visible uniquement par les Modérateurs, Administrateurs et Fondateurs.':'Connecte-toi avec un compte staff pour accéder à cette page.');
+      $('panel').hidden=false;$('denied').hidden=true;
+      $('n-acc').textContent=loaded?all.length:'';
+      $('rules').textContent=RULES[A.rank(me.statut)];
+      const c=s=>all.filter(x=>x.statut===s).length;
+      $('tally').innerHTML=[['Comptes',all.length],['Staff',all.filter(x=>x.staff).length],['Modérateurs',c('Modérateur')],['Administrateurs',c('Administrateur')],['Fondateurs',c('Fondateur')]].map(([l,n])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+      const q=$('q').value.trim().toLowerCase(),f=$('f').value;
+      const rows=all.filter(x=>(!q||x.name.toLowerCase().includes(q)||x.mail.toLowerCase().includes(q))&&(!f||(f==='staff'?x.staff:x.statut===f)));
+      $('empty').hidden=rows.length>0;$('empty').textContent=loaded?'Aucun compte ne correspond.':'Chargement des comptes…';
+      $('rows').innerHTML=rows.map(x=>{
+        const gOk=!A.can(me,x,'grade',x.grade);
+        const sOpts=A.STATUTS.map(s=>{const ok=s===x.statut||!A.can(me,x,'statut',s);return `<option value="${esc(s)}"${s===x.statut?' selected':''}${ok?'':' disabled'}>${s==='Joueur'?'Joueur (pas staff)':esc(s)}</option>`}).join('');
+        const sOk=A.STATUTS.some(s=>s!==x.statut&&!A.can(me,x,'statut',s));
+        const id=esc(x.id);
+        return `<tr class="${x.id===me.id?'me':''}">
+          <td data-l="Joueur"><div class="who"><span class="av">${esc(x.name[0].toUpperCase())}</span><div><b>${esc(x.name)}${x.staff?`<span class="badge b-${plain(x.statut)}">${esc(x.statut)}</span>`:''}${x.id===me.id?' <small>(toi)</small>':''}</b><small>${esc(x.mail)}</small></div></div></td>
+          <td data-l="Inscrit le" class="date">${fmt(x.created)}</td>
+          <td data-l="Grade"><select data-id="${id}" data-k="grade" aria-label="Grade de ${esc(x.name)}"${gOk?'':' disabled'}>${A.GRADES.map(g=>`<option${g===x.grade?' selected':''}>${esc(g)}</option>`).join('')}</select></td>
+          <td data-l="Statut"><select data-id="${id}" data-k="statut" aria-label="Statut de ${esc(x.name)}"${sOk?'':' disabled'}>${sOpts}</select></td>
+          <td data-l="Mot de passe">${A.canReset(me,x)?'<span class="mute">Chiffré</span>':`<button type="button" class="btn sm" data-reset="${id}">Réinitialiser</button>`}</td>
+        </tr>`}).join('');
+    };
+    const load=async()=>{const me=A.current();if(!me||!me.staff){render();return}try{all=await A.list();loaded=true}catch(e){toast('Lecture des comptes refusée ('+(e.code||e.message)+').',true)}render()};
+    $('rows').addEventListener('change',async e=>{
+      const s=e.target.closest('select');if(!s)return;const x=all.find(a=>a.id===s.dataset.id);if(!x)return;
+      s.disabled=true;const why=await A.update(x,s.dataset.k,s.value);
+      if(why)toast(why,true);else{x[s.dataset.k]=s.value;if(s.dataset.k==='statut')x.staff=A.rank(s.value)>0;toast(s.dataset.k==='statut'&&s.value==='Joueur'?`${x.name} n'est plus staff.`:`${x.name} est maintenant ${s.value}.`)}
+      render();
+    });
+    const close=()=>{$('modal').hidden=true;target=null};
+    $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;target=all.find(a=>a.id===b.dataset.reset);if(!target)return;$('m-q').textContent=`Un e-mail de réinitialisation va être envoyé à ${target.name} (${target.mail}). Il pourra y choisir un nouveau mot de passe.`;$('m-ok').hidden=false;$('m-no').textContent='Annuler';$('modal').hidden=false;$('m-ok').focus()});
+    $('m-ok').onclick=async()=>{const t=target;const why=await A.sendReset(t);if(why){toast(why,true);close();return}$('m-q').textContent=`E-mail envoyé à ${t.mail}.`;$('m-ok').hidden=true;$('m-no').textContent='Fermer'};
+    $('m-no').onclick=close;
+    $('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)close()});
+    $('q').addEventListener('input',render);
+    $('f').addEventListener('change',render);
+    A.onChange(load);A.ready.then(load);
   };
-
-  $('rows').addEventListener('change',e=>{
-    const s=e.target.closest('select');if(!s)return;
-    const why=A.update(s.dataset.n,s.dataset.k,s.value);
-    if(why)toast(why,true);
-    else toast(s.dataset.k==='grade'?`${s.dataset.n} est maintenant ${s.value}.`:(s.value==='Joueur'?`${s.dataset.n} n'est plus staff.`:`${s.dataset.n} est maintenant ${s.value}.`));
-    render();
-  });
-  let target='';
-  const close=()=>{$('modal').hidden=true;$('m-pw').textContent='';target=''};
-  $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;target=b.dataset.reset;$('m-q').textContent=`Un nouveau mot de passe temporaire va remplacer celui de ${target}. L'ancien ne fonctionnera plus.`;$('m-res').hidden=true;$('m-ok').hidden=false;$('m-no').textContent='Annuler';$('modal').hidden=false;$('m-ok').focus()});
-  $('m-ok').onclick=async()=>{const r=await A.reset(target);if(r.error){toast(r.error,true);close();return}$('m-pw').textContent=r.pw;$('m-res').hidden=false;$('m-ok').hidden=true;$('m-no').textContent='Fermer';$('m-q').textContent=`Le mot de passe de ${target} a été réinitialisé.`};
-  $('m-no').onclick=close;
-  $('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)close()});
-  $('m-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('m-pw').textContent);toast('Mot de passe copié.')}catch(err){toast('Copie impossible : sélectionne-le à la main.',true)}};
-  $('q').addEventListener('input',render);
-  $('f').addEventListener('change',render);
-  $('seed').onclick=async()=>{const n=await A.seed();toast(n?`${n} joueurs de test ajoutés.`:'Les joueurs de test existent déjà.');render()};
-  render();
+  window.FlxAuth?start():window.addEventListener('flx-auth',start,{once:true});
 }
 </script>
 </body>

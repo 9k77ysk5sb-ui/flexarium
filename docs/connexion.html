@@ -70,6 +70,7 @@ input[aria-invalid=true]{border-color:var(--bad)}
 .delbox{background:rgba(214,33,27,.12);border:1px solid rgba(255,123,107,.4);border-radius:12px;padding:12px;display:grid;gap:10px}
 .delbox[hidden]{display:none}
 .delbox p{margin:0;font-size:14px}
+.delbox input{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#0b1430;color:var(--ink);font:16px Rubik,sans-serif}
 .btn.danger{background:#b3261e;box-shadow:0 4px 0 #5e120e}
 .test{margin:18px 0 0;color:var(--soft);font-size:13px;text-align:center}
 .alt{margin:18px 0 0;text-align:center;color:var(--soft);font-size:14px}
@@ -106,8 +107,8 @@ footer{border-top:1px solid var(--line);background:#070c1d;color:var(--soft);fon
     </div>
 
     <form id="f-in" role="tabpanel" aria-labelledby="tab-in" novalidate>
-      <label>Pseudo Minecraft ou e-mail
-        <input type="text" id="in-id" autocomplete="username" required>
+      <label>Adresse e-mail
+        <input type="email" id="in-id" autocomplete="username" required>
         <span class="err" id="in-id-e"></span>
       </label>
       <label>Mot de passe
@@ -159,17 +160,18 @@ footer{border-top:1px solid var(--line);background:#070c1d;color:var(--soft);fon
       <a class="btn staffbtn" id="me-staff" href="staff.html" hidden>Ouvrir l'espace staff</a>
       <div class="acts"><a class="btn" href="index.html">Aller à l'accueil</a><button type="button" class="btn ghost" id="logout">Se déconnecter</button></div>
       <button type="button" class="link del" id="del">Supprimer mon compte</button>
-      <div class="delbox" id="delbox" hidden><p>Supprimer définitivement ce compte ? Le pseudo redeviendra libre.</p><div class="acts"><button type="button" class="btn ghost" id="del-no">Annuler</button><button type="button" class="btn danger" id="del-ok">Supprimer</button></div></div>
+      <div class="delbox" id="delbox" hidden><p>Supprimer définitivement ce compte ? Le pseudo redeviendra libre. Confirme avec ton mot de passe.</p><input type="password" id="del-pw" autocomplete="current-password" aria-label="Mot de passe"><span class="err" id="del-pw-e"></span><div class="acts"><button type="button" class="btn ghost" id="del-no">Annuler</button><button type="button" class="btn danger" id="del-ok">Supprimer</button></div></div>
     </div>
-    <p class="test">Mode test : les comptes restent dans ce navigateur, rien n'est envoyé.</p>
+    <p class="test">Ton mot de passe est chiffré : personne ne peut le lire, pas même le staff.</p>
   </section>
 </main>
 
 <footer>Flexarium, serveur Minecraft PvP Faction. Non affilié à Mojang ni Microsoft.</footer>
 
-<script src="auth.js"></script>
+<script type="module" src="auth.js"></script>
 <script>
 {
+const start=()=>{
   const $=id=>document.getElementById(id);
   let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647;let h='';
   for(let i=0;i<110;i++)h+=`<circle cx="${(rnd()*1600)|0}" cy="${(rnd()*600)|0}" r="${(rnd()*1.6+.3).toFixed(1)}" opacity="${(rnd()*.7+.2).toFixed(2)}"/>`;
@@ -187,18 +189,18 @@ footer{border-top:1px solid var(--line);background:#070c1d;color:var(--soft);fon
   const render=()=>{const u=A.current();const on=!!u;$('me').hidden=!on;document.querySelector('.tabs').hidden=on;if(on){$('f-in').hidden=true;$('f-up').hidden=true;$('me-name').textContent=u.name;$('me-mail').textContent=u.mail;$('me-grade').textContent=u.grade;const st=$('me-statut');st.textContent=u.statut;st.className='st-'+u.statut.normalize('NFD').replace(/[\u0300-\u036f]/g,'');$('me-staff').hidden=!u.staff;$('t').textContent='Bienvenue';}else{$('t').textContent='Mon compte';show(location.hash==='#inscription'?'up':'in')}};
   $('del').onclick=()=>{$('delbox').hidden=false;$('del').hidden=true;$('del-no').focus()};
   $('del-no').onclick=()=>{$('delbox').hidden=true;$('del').hidden=false};
-  $('del-ok').onclick=()=>{A.deleteSelf();$('delbox').hidden=true;$('del').hidden=false;render();msg.textContent='Ton compte a été supprimé.'};
-  $('logout').onclick=()=>{A.logout();msg.textContent='Tu es déconnecté.';render();msg.textContent='Tu es déconnecté.'};
+  $('del-ok').onclick=async()=>{const why=await A.deleteSelf($('del-pw').value);if(why){err('del-pw',why);return}err('del-pw','');$('del-pw').value='';$('delbox').hidden=true;$('del').hidden=false;msg.textContent='Ton compte a été supprimé.'};
+  $('logout').onclick=async()=>{await A.logout();msg.textContent='Tu es déconnecté.'};
 
   $('f-in').addEventListener('submit',async e=>{e.preventDefault();
-    const a=err('in-id',$('in-id').value.trim()?'':'Indique ton pseudo ou ton e-mail.');
+    const a=err('in-id',$('in-id').value.trim()?'':'Indique ton adresse e-mail.');
     const b=err('in-pw',$('in-pw').value?'':'Indique ton mot de passe.');
     msg.textContent='';if(!(a&&b))return;
     const r=await A.login($('in-id').value,$('in-pw').value,$('in-rem').checked);
-    if(r.error){err('in-pw','Pseudo, e-mail ou mot de passe incorrect.');return}
+    if(r.error){err('in-pw',r.text||'E-mail ou mot de passe incorrect.');return}
     location.href='index.html';
   });
-  $('forgot').onclick=()=>{msg.textContent='En mode test, il n\'y a pas d\'e-mail de réinitialisation : crée simplement un nouveau compte.'};
+  $('forgot').onclick=async()=>{const m=$('in-id').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){err('in-id','Écris ton adresse e-mail ci-dessus, puis clique à nouveau sur « Mot de passe oublié ».');return}err('in-id','');const why=await A.forgot(m);msg.textContent=why||'Si un compte existe avec cette adresse, un e-mail pour choisir un nouveau mot de passe vient d\'être envoyé. Pense à regarder dans les spams.'};
 
   const score=p=>(p.length>=8)+(p.length>=12)+/\d/.test(p)+/[A-Z]/.test(p)+/[^A-Za-z0-9]/.test(p);
   $('up-pw').addEventListener('input',()=>{const n=score($('up-pw').value);const m=$('meter');m.style.width=(n*20)+'%';m.style.background=n<3?'var(--bad)':n<4?'var(--gold)':'var(--ok)';$('pw-hint').textContent=['8 caractères minimum, avec au moins un chiffre.','Trop faible','Faible','Correct','Solide','Très solide'][n]});
@@ -214,10 +216,12 @@ footer{border-top:1px solid var(--line);background:#070c1d;color:var(--soft);fon
     ].every(Boolean);
     msg.textContent='';if(!ok)return;
     const r=await A.signup(n,m,p);
-    if(r.error){err(r.error==='name'?'up-name':'up-mail',r.text);return}
+    if(r.error){err({name:'up-name',mail:'up-mail',pw:'up-pw'}[r.error]||'up-pw',r.text);return}
     location.href='index.html';
   });
-  render();
+  A.onChange(render);A.ready.then(ok=>{render();if(!ok)msg.textContent='Les comptes ne sont pas encore ouverts.'});
+};
+window.FlxAuth?start():window.addEventListener('flx-auth',start,{once:true});
 }
 </script>
 </body>

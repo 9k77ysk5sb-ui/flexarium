@@ -226,7 +226,7 @@ footer .brand{font-size:20px;color:var(--ink)}
   </div>
 </footer>
 
-<script src="auth.js"></script>
+<script type="module" src="auth.js"></script>
 <script>
 {
   const ores=[
@@ -257,8 +257,9 @@ footer .brand{font-size:20px;color:var(--ink)}
   mn.onclick=e=>{if(e.target.closest('a,button'))setMenu(false)};
   document.addEventListener('click',e=>{if(!e.target.closest('.mwrap'))setMenu(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mn.hidden){setMenu(false);mb.focus()}});
-  document.getElementById('logout').onclick=()=>{window.FlxAuth.logout();setMenu(false);me()};
-  me();
+  document.getElementById('logout').onclick=async()=>{setMenu(false);await window.FlxAuth.logout()};
+  const hook=()=>{window.FlxAuth.onChange(me);window.FlxAuth.ready.then(me)};
+  window.FlxAuth?hook():window.addEventListener('flx-auth',hook,{once:true});
 }
 </script>
 </body>
