@@ -1,37 +1,70 @@
-/* Animations de changement de menu et de page (Flexarium) */
-@view-transition{navigation:auto}
-nav .brand{view-transition-name:flx-brand}
-::view-transition-old(root){animation:flx-out .26s cubic-bezier(.4,0,1,1) both}
-::view-transition-new(root){animation:flx-in .42s cubic-bezier(.2,.8,.2,1) .06s both}
-::view-transition-group(flx-brand){animation-duration:.4s}
+/* Flexarium : cinématique de changement de menu et menu plein écran (inspiré de Noventa) */
+html.flx-cover body::before{content:"";position:fixed;inset:0;z-index:999;background:#0A1128}
 
-@keyframes flx-out{to{opacity:0;transform:translateY(-14px) scale(.985);filter:blur(4px)}}
-@keyframes flx-in{from{opacity:0;transform:translateY(18px) scale(.99);filter:blur(4px)}}
-@keyframes flx-pop{from{opacity:0;transform:translateY(-8px) scale(.95)}}
-@keyframes flx-item{from{opacity:0;transform:translateX(10px)}}
-@keyframes flx-arrive{0%{opacity:.25;transform:translateY(14px)}60%{color:#FFB224}100%{opacity:1;transform:none}}
+/* Rideau */
+.flx-cine{position:fixed;inset:0;z-index:1000;visibility:hidden;pointer-events:none;overflow:hidden}
+.flx-cine.in,.flx-cine.out,.flx-cine.hold{visibility:visible;pointer-events:auto}
+.flx-cv{position:absolute;inset:0;transform:translateX(-101%)}
+.flx-cv1{background:linear-gradient(120deg,#FFB224,#FF6A13 50%,#D6211B)}
+.flx-cv2{background:radial-gradient(ellipse at 50% 42%,#1F3360,#0A1128 72%)}
+.flx-cv2::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.4px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse at center,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at center,#000 10%,transparent 70%)}
+.flx-cine.in .flx-cv{transform:none;transition:transform .6s cubic-bezier(.76,0,.24,1)}
+.flx-cine.in .flx-cv2{transition-delay:.1s}
+.flx-cine.hold .flx-cv{transform:none}
+.flx-cine.out .flx-cv{transform:translateX(101%);transition:transform .6s cubic-bezier(.76,0,.24,1)}
+.flx-cine.out .flx-cv1{transition-delay:.1s}
 
-/* Navigateurs sans transition de page : fondu fait par anim.js */
-html.flx-fb body{animation:flx-in .42s cubic-bezier(.2,.8,.2,1) both}
-html.flx-leave body{animation:flx-out .24s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.flx-ct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#FFF4E2;opacity:0}
+.flx-cine.in .flx-ct{opacity:1;transition:opacity .2s .5s}
+.flx-cine.hold .flx-ct{opacity:1}
+.flx-cine.out .flx-ct{opacity:0;transition:opacity .25s}
+.flx-mark{position:relative;width:clamp(110px,26vw,160px);aspect-ratio:1}
+.flx-mark svg{position:absolute;inset:-12%;width:124%;height:124%;overflow:visible}
+.flx-mark .ring{fill:none;stroke:#FFB224;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:366;stroke-dashoffset:0}
+.flx-mark .ring2{fill:none;stroke:rgba(255,255,255,.25);stroke-width:1;stroke-dasharray:4 8}
+.flx-mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 28px rgba(255,106,19,.45))}
+.flx-cine.in .ring{animation:flx-draw .75s .5s cubic-bezier(.5,0,.2,1) both}
+.flx-cine.in .ring2{animation:flx-spin 6s linear infinite}
+.flx-cine.in .flx-mark img{animation:flx-pop .55s .75s cubic-bezier(.2,.9,.3,1.4) both}
+.flx-cw{display:flex;overflow:hidden;font:clamp(2.4rem,9vw,3.8rem)/1.15 Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.flx-cw span{display:inline-block}
+.flx-cw span:nth-child(n+5){color:#FFB224}
+.flx-cine.in .flx-cw span{animation:flx-up .5s calc(.85s + var(--i) * .045s) cubic-bezier(.2,.8,.2,1) both}
+.flx-dest{font:600 1.05rem Rubik,sans-serif;opacity:.85;display:flex;align-items:center;gap:10px}
+.flx-dest::before,.flx-dest::after{content:"";width:26px;height:2px;border-radius:2px;background:#FF6A13}
+.flx-cine.in .flx-dest{animation:flx-fade .5s 1.2s both}
+@keyframes flx-draw{from{stroke-dashoffset:366}to{stroke-dashoffset:0}}
+@keyframes flx-spin{to{transform:rotate(360deg)}}
+@keyframes flx-pop{from{transform:scale(0) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes flx-up{from{transform:translateY(110%)}to{transform:none}}
+@keyframes flx-fade{from{opacity:0;transform:translateY(8px)}to{opacity:.85;transform:none}}
+.flx-mark .ring2{transform-box:fill-box;transform-origin:center}
 
-/* Ouverture du menu */
-.menu:not([hidden]){animation:flx-pop .2s cubic-bezier(.2,.8,.2,1);transform-origin:top right}
-.menu:not([hidden])>*{animation:flx-item .26s cubic-bezier(.2,.8,.2,1) both}
-.menu:not([hidden])>:nth-child(2){animation-delay:.03s}
-.menu:not([hidden])>:nth-child(3){animation-delay:.06s}
-.menu:not([hidden])>:nth-child(4){animation-delay:.09s}
-.menu:not([hidden])>:nth-child(5){animation-delay:.12s}
-.menu:not([hidden])>:nth-child(6){animation-delay:.15s}
-.menu:not([hidden])>:nth-child(7){animation-delay:.18s}
+/* Entrée de page : les blocs montent un par un */
+.flx-enter>*{animation:flx-enter .7s cubic-bezier(.2,.8,.2,1) both}
+.flx-enter>*:nth-child(1){animation-delay:.15s}.flx-enter>*:nth-child(2){animation-delay:.23s}.flx-enter>*:nth-child(3){animation-delay:.31s}.flx-enter>*:nth-child(4){animation-delay:.39s}.flx-enter>*:nth-child(n+5){animation-delay:.47s}
+@keyframes flx-enter{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
 
-/* Arrivée sur une section (Le serveur, Rejoindre…) et changement d'onglet */
-.flx-arrive h1,.flx-arrive h2{animation:flx-arrive .7s cubic-bezier(.2,.8,.2,1) both}
-[role=tabpanel]:not([hidden]),#me:not([hidden]),#panel:not([hidden]),#denied:not([hidden]){animation:flx-in .38s cubic-bezier(.2,.8,.2,1) both}
+/* Menu plein écran */
+body>.menu{position:fixed;inset:0;z-index:900;width:auto;top:0;right:0;padding:calc(14px + env(safe-area-inset-top,0px)) 24px 28px;border:0;border-radius:0;box-shadow:none;background:rgba(10,17,40,.82);-webkit-backdrop-filter:saturate(160%) blur(26px);backdrop-filter:saturate(160%) blur(26px);display:flex;flex-direction:column;overflow-y:auto;animation:flx-menu .3s ease both}
+body>.menu[hidden]{display:none}
+@keyframes flx-menu{from{opacity:0}}
+body>.menu .mx{align-self:flex-end;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:400 1.7rem/1 Rubik,sans-serif;padding:0 0 3px;cursor:pointer;transition:transform .25s,background .2s}
+body>.menu .mx:hover{transform:rotate(90deg);background:rgba(255,106,19,.25)}
+body>.menu .mlinks{margin:auto 0;align-self:center;width:100%;max-width:640px;display:flex;flex-direction:column;padding:12px 0}
+body>.menu .mlinks a{display:grid;gap:2px;padding:10px 0;color:#F4F1EA;text-decoration:none;background:none;border-radius:0;animation:flx-link .5s cubic-bezier(.2,.8,.2,1) both}
+body>.menu .mlinks a[hidden]{display:none}
+body>.menu .mlinks a b{font:clamp(2rem,6.5vw,3rem)/1.05 Anton,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;transition:color .15s,translate .25s}
+body>.menu .mlinks a small{color:#A9B3CC;font:400 1rem Rubik,sans-serif}
+body>.menu .mlinks a:hover b,body>.menu .mlinks a:focus-visible b{color:#FFB224;translate:10px 0}
+body>.menu .mlinks a.m-staff b{color:#FFB224}
+body>.menu .mlinks a:nth-child(2){animation-delay:.05s}body>.menu .mlinks a:nth-child(3){animation-delay:.1s}body>.menu .mlinks a:nth-child(4){animation-delay:.15s}body>.menu .mlinks a:nth-child(5){animation-delay:.2s}
+@keyframes flx-link{from{opacity:0;transform:translateY(22px)}}
+body>.menu .mfoot{align-self:center;width:100%;max-width:640px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);color:#A9B3CC;font:400 .95rem Rubik,sans-serif;animation:flx-link .5s .25s both}
+body>.menu .mfoot #logout{width:auto;border:1px solid rgba(255,143,128,.4);border-radius:99px;padding:10px 18px;background:none;color:#ff8f80;font:600 .95rem Rubik,sans-serif;cursor:pointer}
+body>.menu .mfoot #logout:hover{background:rgba(255,143,128,.12)}
+html.flx-menu-open{overflow:hidden}
 
 @media(prefers-reduced-motion:reduce){
-  @view-transition{navigation:none}
-  ::view-transition-old(root),::view-transition-new(root){animation:none}
-  html.flx-fb body,html.flx-leave body,.menu:not([hidden]),.menu:not([hidden])>*,.flx-arrive h1,.flx-arrive h2,
-  [role=tabpanel]:not([hidden]),#me:not([hidden]),#panel:not([hidden]),#denied:not([hidden]){animation:none}
+  .flx-cine,.flx-cine *,.flx-enter>*,body>.menu,body>.menu *{animation:none!important;transition:none!important}
 }

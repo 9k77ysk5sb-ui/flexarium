@@ -96,8 +96,8 @@ footer .brand{font-size:20px;color:var(--ink)}
 @media(max-width:860px){.intro,.join{grid-template-columns:minmax(0,1fr)}.pillars{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){nav ul{margin:0;width:100%}nav ul a{padding:10px}.hero{min-height:auto}.hero .inner{padding-bottom:90px}}
 </style>
-<link rel="stylesheet" href="anim.css?v=5">
-<script src="anim.js?v=5"></script>
+<link rel="stylesheet" href="anim.css?v=6">
+<script src="anim.js?v=6"></script>
 </head>
 <body>
 <nav aria-label="Navigation principale">
@@ -110,14 +110,16 @@ footer .brand{font-size:20px;color:var(--ink)}
       <li><a class="login" id="login" href="connexion.html">Me connecter</a></li>
       <li id="out" class="mwrap" hidden>
         <button type="button" class="out" id="menu-btn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Menu</button>
-        <div class="menu" id="menu" hidden>
-          <a href="#accueil">Accueil</a>
-          <a href="connexion.html">Mon compte</a>
-          <a href="#serveur">Le serveur</a>
-          <a href="#rejoindre">Rejoindre</a>
-          <a href="staff.html" id="m-staff" class="m-staff" hidden>Espace staff</a>
-          <hr>
-          <button type="button" id="logout">Déconnexion</button>
+        <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+          <button type="button" class="mx" id="menu-x" aria-label="Fermer le menu">×</button>
+          <div class="mlinks">
+          <a href="#accueil"><b>Accueil</b><small>Retour à l'écran d'entrée</small></a>
+          <a href="connexion.html"><b>Mon compte</b><small>Grade, statut, argent et gemmes</small></a>
+          <a href="#serveur"><b>Le serveur</b><small>Pays, factions et minerais</small></a>
+          <a href="#rejoindre"><b>Rejoindre</b><small>Installer le launcher et jouer</small></a>
+          <a href="staff.html" id="m-staff" class="m-staff" hidden><b>Espace staff</b><small>Comptes, grades et statuts</small></a>
+          </div>
+          <div class="mfoot"><span>Flexarium · PvP Faction</span><button type="button" id="logout">Déconnexion</button></div>
         </div>
       </li>
     </ul>
@@ -254,10 +256,11 @@ footer .brand{font-size:20px;color:var(--ink)}
     if(u){a.classList.add('on');a.innerHTML='<span class="av"></span><span class="nm"></span>';a.querySelector('.av').textContent=u.name[0].toUpperCase();a.querySelector('.nm').textContent=u.name;a.title='Mon compte';document.getElementById('m-staff').hidden=!u.staff}
     else{a.classList.remove('on');a.textContent='Me connecter';a.removeAttribute('title')}};
   const mb=document.getElementById('menu-btn'),mn=document.getElementById('menu');
-  const setMenu=o=>{mn.hidden=!o;mb.setAttribute('aria-expanded',o)};
+  document.body.appendChild(mn);
+  const setMenu=o=>{mn.hidden=!o;mb.setAttribute('aria-expanded',o);document.documentElement.classList.toggle('flx-menu-open',o)};
   mb.onclick=e=>{e.stopPropagation();setMenu(mn.hidden)};
   mn.onclick=e=>{if(e.target.closest('a,button'))setMenu(false)};
-  document.addEventListener('click',e=>{if(!e.target.closest('.mwrap'))setMenu(false)});
+  document.addEventListener('click',e=>{if(!mn.hidden&&!e.target.closest('.mlinks,#menu-btn'))setMenu(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mn.hidden){setMenu(false);mb.focus()}});
   document.getElementById('logout').onclick=async()=>{setMenu(false);await window.FlxAuth.logout()};
   const hook=()=>{window.FlxAuth.onChange(me);window.FlxAuth.ready.then(me)};
