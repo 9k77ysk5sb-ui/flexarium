@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.04.13",
-  "notes": "Menu des métiers en 2 catégories",
+  "modpack": "2026.12.04.14",
+  "notes": "Métier Agriculteur, Pêcheur et Alchimiste bientôt",
   "launcher": {
     "version": "1.1.0",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest"
@@ -8,15 +8,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.13/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.14/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.13/pluryte-1.0.0.jar",
-      "sha1": "4947b1d11845edae6fa45ca65a7815ad07cab5aa",
-      "size": 2011580
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.14/pluryte-1.0.0.jar",
+      "sha1": "f52d9db736a86a838929a2b44acaf8a88576d2f1",
+      "size": 2755569
     }
   ]
 }
