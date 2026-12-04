@@ -66,6 +66,11 @@ input[aria-invalid=true]{border-color:var(--bad)}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 .acts .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:0 16px}
 .btn.ghost{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.del{justify-self:center;color:#ff8f80}
+.delbox{background:rgba(214,33,27,.12);border:1px solid rgba(255,123,107,.4);border-radius:12px;padding:12px;display:grid;gap:10px}
+.delbox[hidden]{display:none}
+.delbox p{margin:0;font-size:14px}
+.btn.danger{background:#b3261e;box-shadow:0 4px 0 #5e120e}
 .test{margin:18px 0 0;color:var(--soft);font-size:13px;text-align:center}
 .alt{margin:18px 0 0;text-align:center;color:var(--soft);font-size:14px}
 footer{border-top:1px solid var(--line);background:#070c1d;color:var(--soft);font-size:14px;text-align:center;padding:20px 16px}
@@ -153,6 +158,8 @@ footer{border-top:1px solid var(--line);background:#070c1d;color:var(--soft);fon
       </dl>
       <a class="btn staffbtn" id="me-staff" href="staff.html" hidden>Ouvrir l'espace staff</a>
       <div class="acts"><a class="btn" href="index.html">Aller à l'accueil</a><button type="button" class="btn ghost" id="logout">Se déconnecter</button></div>
+      <button type="button" class="link del" id="del">Supprimer mon compte</button>
+      <div class="delbox" id="delbox" hidden><p>Supprimer définitivement ce compte ? Le pseudo redeviendra libre.</p><div class="acts"><button type="button" class="btn ghost" id="del-no">Annuler</button><button type="button" class="btn danger" id="del-ok">Supprimer</button></div></div>
     </div>
     <p class="test">Mode test : les comptes restent dans ce navigateur, rien n'est envoyé.</p>
   </section>
@@ -177,7 +184,10 @@ footer{border-top:1px solid var(--line);background:#070c1d;color:var(--soft);fon
 
   const err=(id,t)=>{$(id+'-e').textContent=t||'';const f=$(id);if(f)f.setAttribute('aria-invalid',t?'true':'false');return !t};
   const A=window.FlxAuth;
-  const render=()=>{const u=A.current();const on=!!u;$('me').hidden=!on;document.querySelector('.tabs').hidden=on;if(on){$('f-in').hidden=true;$('f-up').hidden=true;$('me-name').textContent=u.name;$('me-mail').textContent=u.mail;$('me-grade').textContent=u.grade;const st=$('me-statut');st.textContent=u.statut==='Joueur'?'Joueur (pas staff)':u.statut;st.className='st-'+u.statut.normalize('NFD').replace(/[\u0300-\u036f]/g,'');$('me-staff').hidden=!u.staff;$('t').textContent='Bienvenue';}else{$('t').textContent='Mon compte';show(location.hash==='#inscription'?'up':'in')}};
+  const render=()=>{const u=A.current();const on=!!u;$('me').hidden=!on;document.querySelector('.tabs').hidden=on;if(on){$('f-in').hidden=true;$('f-up').hidden=true;$('me-name').textContent=u.name;$('me-mail').textContent=u.mail;$('me-grade').textContent=u.grade;const st=$('me-statut');st.textContent=u.statut;st.className='st-'+u.statut.normalize('NFD').replace(/[\u0300-\u036f]/g,'');$('me-staff').hidden=!u.staff;$('t').textContent='Bienvenue';}else{$('t').textContent='Mon compte';show(location.hash==='#inscription'?'up':'in')}};
+  $('del').onclick=()=>{$('delbox').hidden=false;$('del').hidden=true;$('del-no').focus()};
+  $('del-no').onclick=()=>{$('delbox').hidden=true;$('del').hidden=false};
+  $('del-ok').onclick=()=>{A.deleteSelf();$('delbox').hidden=true;$('del').hidden=false;render();msg.textContent='Ton compte a été supprimé.'};
   $('logout').onclick=()=>{A.logout();msg.textContent='Tu es déconnecté.';render();msg.textContent='Tu es déconnecté.'};
 
   $('f-in').addEventListener('submit',async e=>{e.preventDefault();

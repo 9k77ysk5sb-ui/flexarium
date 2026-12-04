@@ -47,6 +47,7 @@ window.FlxAuth=(()=>{
       (remember?L:S).setItem('flx-session',JSON.stringify({name:acc.name}));
       return{ok:true};
     },
+    deleteSelf(){const me=api.current();if(!me)return false;const a=accounts();delete a[me.name.toLowerCase()];save(a);api.logout();return true},
     logout(){L.removeItem('flx-session');S.removeItem('flx-session')},
     /* Règles : seul le staff modifie. Modérateur : grades seulement. Administrateur : grades + statut jusqu'à Modérateur, sur les comptes de rang inférieur. Fondateur : tout, sauf retirer le dernier Fondateur. */
     can(me,target,field,value){
