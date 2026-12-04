@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.04.2",
-  "notes": "Correction de la texture des bras de l'armure Flexarium",
+  "modpack": "2026.12.04.3",
+  "notes": "Métiers (/job) et argent (/money)",
   "launcher": {
     "version": "1.1.0",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest"
@@ -8,15 +8,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.2/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.3/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.2/pluryte-1.0.0.jar",
-      "sha1": "fa53057ba734215639f3dab75290ec0ead4ca164",
-      "size": 336054
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04.3/pluryte-1.0.0.jar",
+      "sha1": "3b7491eed986027970723cec3250573d5390493d",
+      "size": 368026
     }
   ]
 }
