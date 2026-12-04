@@ -7,14 +7,19 @@ window.FlxAuth=(()=>{
   const GRADES=['Novice','Apprenti','Soldat','Guerrier','Chevalier','Seigneur','Légende'];
   /* Statut : Joueur n'est pas staff. Rang = pouvoir. */
   const STATUTS=['Joueur','Modérateur','Administrateur','Fondateur'];
+  /* Pseudos Fondateurs (en minuscules). Tout autre nouveau compte est Joueur et Novice. */
+  const FONDATEURS=[];
   const rank=s=>Math.max(0,STATUTS.indexOf(s));
   const save=a=>L.setItem('flx-accounts',JSON.stringify(a));
   const accounts=()=>{
     const a=read(L,'flx-accounts',{});let ch=false;
     for(const x of Object.values(a)){if(!x.grade){x.grade='Novice';ch=true}if(!STATUTS.includes(x.statut)){x.statut='Joueur';ch=true}}
-    /* Le premier compte créé dans ce navigateur est le Fondateur s'il n'y en a aucun. */
+    /* Migration : l'ancien « premier compte = Fondateur » est retiré. */
     const list=Object.values(a).sort((p,q)=>(p.created||0)-(q.created||0));
-    if(list.length&&!list.some(x=>x.statut==='Fondateur')){list[0].statut='Fondateur';ch=true}
+    for(const x of list){
+      if(!x.v2){if(x.statut==='Fondateur'&&!FONDATEURS.includes(x.name.toLowerCase()))x.statut='Joueur';x.v2=true;ch=true}
+      if(FONDATEURS.includes(x.name.toLowerCase())&&x.statut!=='Fondateur'){x.statut='Fondateur';ch=true}
+    }
     if(ch)save(a);return a;
   };
   const hash=async p=>{
@@ -31,8 +36,7 @@ window.FlxAuth=(()=>{
       const a=accounts(),k=name.toLowerCase();
       if(a[k])return{error:'name',text:'Ce pseudo a déjà un compte.'};
       if(Object.values(a).some(x=>x.mail.toLowerCase()===mail.toLowerCase()))return{error:'mail',text:'Cette adresse e-mail est déjà utilisée.'};
-      const first=!Object.keys(a).length;
-      a[k]={name,mail,hash:await hash(pw),created:Date.now(),grade:'Novice',statut:first?'Fondateur':'Joueur'};
+      a[k]={name,mail,hash:await hash(pw),created:Date.now(),grade:'Novice',statut:FONDATEURS.includes(k)?'Fondateur':'Joueur',v2:true};
       save(a);L.setItem('flx-session',JSON.stringify({name}));
       return{ok:true};
     },
