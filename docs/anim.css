@@ -1,0 +1,37 @@
+/* Animations de changement de menu et de page (Flexarium) */
+@view-transition{navigation:auto}
+nav .brand{view-transition-name:flx-brand}
+::view-transition-old(root){animation:flx-out .26s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:flx-in .42s cubic-bezier(.2,.8,.2,1) .06s both}
+::view-transition-group(flx-brand){animation-duration:.4s}
+
+@keyframes flx-out{to{opacity:0;transform:translateY(-14px) scale(.985);filter:blur(4px)}}
+@keyframes flx-in{from{opacity:0;transform:translateY(18px) scale(.99);filter:blur(4px)}}
+@keyframes flx-pop{from{opacity:0;transform:translateY(-8px) scale(.95)}}
+@keyframes flx-item{from{opacity:0;transform:translateX(10px)}}
+@keyframes flx-arrive{0%{opacity:.25;transform:translateY(14px)}60%{color:#FFB224}100%{opacity:1;transform:none}}
+
+/* Navigateurs sans transition de page : fondu fait par anim.js */
+html.flx-fb body{animation:flx-in .42s cubic-bezier(.2,.8,.2,1) both}
+html.flx-leave body{animation:flx-out .24s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+
+/* Ouverture du menu */
+.menu:not([hidden]){animation:flx-pop .2s cubic-bezier(.2,.8,.2,1);transform-origin:top right}
+.menu:not([hidden])>*{animation:flx-item .26s cubic-bezier(.2,.8,.2,1) both}
+.menu:not([hidden])>:nth-child(2){animation-delay:.03s}
+.menu:not([hidden])>:nth-child(3){animation-delay:.06s}
+.menu:not([hidden])>:nth-child(4){animation-delay:.09s}
+.menu:not([hidden])>:nth-child(5){animation-delay:.12s}
+.menu:not([hidden])>:nth-child(6){animation-delay:.15s}
+.menu:not([hidden])>:nth-child(7){animation-delay:.18s}
+
+/* Arrivée sur une section (Le serveur, Rejoindre…) et changement d'onglet */
+.flx-arrive h1,.flx-arrive h2{animation:flx-arrive .7s cubic-bezier(.2,.8,.2,1) both}
+[role=tabpanel]:not([hidden]),#me:not([hidden]),#panel:not([hidden]),#denied:not([hidden]){animation:flx-in .38s cubic-bezier(.2,.8,.2,1) both}
+
+@media(prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  html.flx-fb body,html.flx-leave body,.menu:not([hidden]),.menu:not([hidden])>*,.flx-arrive h1,.flx-arrive h2,
+  [role=tabpanel]:not([hidden]),#me:not([hidden]),#panel:not([hidden]),#denied:not([hidden]){animation:none}
+}
