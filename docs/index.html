@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flexarium</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Press+Start+2P&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion : affiche de guerre de nations, épique mais lisible
+   IDEA l'étendard de conquête : un horizon nocturne où chaque nation a planté son drapeau
+   PICTURE scène de nuit en couches : collines, forteresses, drapeaux de couleur, le blason Flexarium au premier plan
+   COLOUR bleu nuit #0A1128 / #1F3360 en fond, orange-feu #FF6A13 → #D6211B en accent, crème #F4E3C3 pour le texte doux
+   TYPE Anton (titres), Press Start 2P (petites étiquettes de jeu), Rubik (texte)
+   LAYOUT laptop : scène pleine largeur avec le blason et le titre centrés dessus ; téléphone : même ordre, empilé */
+:root{color-scheme:dark;--bg:#0A1128;--bg2:#121d3d;--navy:#1F3360;--ink:#EEF1F8;--soft:#AEB8D3;--fire:#FF6A13;--gold:#FFB224;--red:#D6211B;--cream:#F4E3C3;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+nav{position:sticky;top:0;z-index:10;background:rgba(10,17,40,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:24px/1 Anton,Impact,sans-serif;letter-spacing:.02em}
+.brand img{width:40px;height:40px}
+nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;flex-wrap:wrap}
+nav ul a{display:block;padding:10px 14px;border-radius:8px;text-decoration:none;color:var(--soft);font-weight:500}
+nav ul a:hover,nav ul a:focus-visible{color:var(--ink);background:var(--line)}
+nav ul a[aria-current]{color:var(--ink)}
+nav ul a.login{color:#fff;background:linear-gradient(180deg,var(--fire),var(--red));margin-left:6px}
+nav ul a.login.on{background:rgba(255,255,255,.1);display:flex;align-items:center;gap:8px}
+nav ul a.login .av{width:24px;height:24px;border-radius:4px;display:grid;place-items:center;font:11px "Press Start 2P",monospace;background:linear-gradient(180deg,var(--fire),var(--red))}
+.out{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 12px;border:0;border-radius:8px;background:none;color:var(--soft);font:500 16px Rubik,sans-serif;cursor:pointer}
+.out:hover,.out[aria-expanded=true]{color:var(--ink);background:var(--line)}
+.mwrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:220px;padding:6px;border-radius:12px;background:#121d3d;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.5);display:grid;z-index:20}
+.menu[hidden]{display:none}
+nav .menu a,.menu button{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:8px;border:0;background:none;color:var(--ink);font:500 16px Rubik,sans-serif;text-decoration:none;cursor:pointer}
+nav .menu a:hover,.menu button:hover,nav .menu a:focus-visible,.menu button:focus-visible{background:var(--line);color:var(--ink)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.menu #logout{color:#ff8f80}
+nav .menu a.m-staff{color:var(--gold)}
+nav .menu a[hidden]{display:none}
+nav ul a.login:hover{filter:brightness(1.08);background:linear-gradient(180deg,var(--fire),var(--red))}
+.hero{position:relative;min-height:min(88svh,820px);display:grid;place-items:center;text-align:center;isolation:isolate;overflow:hidden}
+.hero svg.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero .inner{padding:48px max(5vw,16px) 120px;display:grid;justify-items:center;gap:14px}
+.crest{width:clamp(170px,26vw,280px);filter:drop-shadow(0 18px 30px rgba(0,0,0,.55));animation:rise 1.2s ease-out both}
+h1{font:clamp(56px,11vw,132px)/1 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em;text-transform:uppercase;background:linear-gradient(180deg,var(--gold),var(--fire) 55%,var(--red));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a0d06)}
+.tag{font:clamp(10px,1.4vw,13px)/1.8 "Press Start 2P",monospace;color:var(--cream);margin:0}
+.lead{max-width:34em;color:var(--soft);font-size:17px;margin:4px 0 8px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:10px;border:0;font:700 16px Rubik,sans-serif;text-decoration:none;cursor:pointer;color:#fff;background:linear-gradient(180deg,var(--fire),var(--red));box-shadow:0 4px 0 #7a1410}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #7a1410}
+.btn.ghost{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.btn:focus-visible,nav a:focus-visible,.copy:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px;padding:10px 12px 10px 18px;border-radius:12px;background:rgba(10,17,40,.7);border:1px solid var(--line)}
+.ip span{font:12px/1.6 "Press Start 2P",monospace;color:var(--cream)}
+.ip b{font:15px/1.4 "Press Start 2P",monospace;color:var(--gold);white-space:nowrap}
+h2{font:clamp(34px,5vw,52px)/1.05 Anton,Impact,sans-serif;margin:0 0 12px;text-wrap:balance;letter-spacing:.01em}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,5vw,72px);align-items:start}
+.intro p{color:var(--soft);margin:0 0 14px;max-width:40em}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(28px,4vw,48px)}
+.pillar{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:10px;align-content:start}
+.pillar svg{width:56px;height:56px}
+.pillar h3{margin:0;font:26px/1.1 Anton,Impact,sans-serif;letter-spacing:.02em}
+.pillar p{margin:0;color:var(--soft)}
+.ores{background:linear-gradient(180deg,var(--bg) 0,var(--navy) 100%)}
+.oregrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:24px}
+.ore{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:rgba(10,17,40,.55);border:1px solid var(--line)}
+.ore i{flex:none;width:40px;height:40px;border-radius:6px;background:#6b6f78;position:relative;box-shadow:inset -4px -4px 0 rgba(0,0,0,.3),inset 4px 4px 0 rgba(255,255,255,.12)}
+.ore i::before,.ore i::after{content:"";position:absolute;width:9px;height:9px;background:var(--c);box-shadow:inset -2px -2px 0 rgba(0,0,0,.25)}
+.ore i::before{left:7px;top:9px}.ore i::after{right:8px;bottom:7px;box-shadow:-12px -2px 0 var(--c),inset -2px -2px 0 rgba(0,0,0,.25)}
+.ore b{display:block;font-weight:700}
+.ore small{color:var(--soft);font-size:14px}
+.join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;padding:16px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:linear-gradient(180deg,var(--fire),var(--red));font:14px "Press Start 2P",monospace}
+.steps b{display:block}
+.dl{display:grid;gap:8px;justify-items:start;margin-top:18px}
+.dl small{color:var(--soft);font-size:14px}
+.btn.off{opacity:.6;cursor:not-allowed;filter:none;transform:none}
+.steps span{color:var(--soft)}
+footer{border-top:1px solid var(--line);background:#070c1d}
+footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:28px max(5vw,16px);color:var(--soft);font-size:14px}
+footer .brand{font-size:20px;color:var(--ink)}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes wave{0%,100%{transform:skewY(0)}50%{transform:skewY(-6deg)}}
+.flag{transform-box:fill-box;transform-origin:left center;animation:wave 3.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.crest,.flag{animation:none}html{scroll-behavior:auto}}
+@media(max-width:860px){.intro,.join{grid-template-columns:minmax(0,1fr)}.pillars{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav ul{margin:0;width:100%}nav ul a{padding:10px}.hero{min-height:auto}.hero .inner{padding-bottom:90px}}
+</style>
+</head>
+<body>
+<nav aria-label="Navigation principale">
+  <div class="wrap">
+    <a class="brand" href="#accueil"><img src="logo.png" alt="" width="40" height="40">Flexarium</a>
+    <ul>
+      <li><a href="#accueil" aria-current="page">Accueil</a></li>
+      <li><a href="#serveur">Le serveur</a></li>
+      <li><a href="#rejoindre">Rejoindre</a></li>
+      <li><a class="login" id="login" href="connexion.html">Me connecter</a></li>
+      <li id="out" class="mwrap" hidden>
+        <button type="button" class="out" id="menu-btn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Menu</button>
+        <div class="menu" id="menu" hidden>
+          <a href="#accueil">Accueil</a>
+          <a href="connexion.html">Mon compte</a>
+          <a href="#serveur">Le serveur</a>
+          <a href="#rejoindre">Rejoindre</a>
+          <a href="staff.html" id="m-staff" class="m-staff" hidden>Espace staff</a>
+          <hr>
+          <button type="button" id="logout">Déconnexion</button>
+        </div>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="accueil">
+  <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060b1c"/><stop offset=".55" stop-color="#16244a"/><stop offset="1" stop-color="#3a2a4a"/></linearGradient>
+      <radialGradient id="glow" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#FF6A13" stop-opacity=".45"/><stop offset="1" stop-color="#FF6A13" stop-opacity="0"/></radialGradient>
+      <g id="keep"><rect x="-30" y="-70" width="60" height="70"/><rect x="-38" y="-86" width="14" height="18"/><rect x="-7" y="-86" width="14" height="18"/><rect x="24" y="-86" width="14" height="18"/><rect x="-5" y="-150" width="3" height="66"/></g>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <g id="stars" fill="#fff"></g>
+    <circle cx="1250" cy="170" r="54" fill="#F4E3C3" opacity=".9"/>
+    <circle cx="1272" cy="158" r="50" fill="#16244a" opacity=".55"/>
+    <rect y="500" width="1600" height="400" fill="url(#glow)"/>
+    <path d="M0 640 C200 560 380 600 560 560 S900 520 1080 570 1400 540 1600 580 V900 H0Z" fill="#1c2a52"/>
+    <g fill="#1c2a52">
+      <use href="#keep" x="250" y="596"/><use href="#keep" x="1180" y="566"/>
+    </g>
+    <g>
+      <path class="flag" d="M248 448 h46 l-10 14 10 14 h-46z" fill="#3E7BFA"/>
+      <path class="flag" d="M1178 418 h46 l-10 14 10 14 h-46z" fill="#C83CDD" style="animation-delay:-2s"/>
+    </g>
+    <path d="M0 720 C240 660 420 700 640 680 S1040 640 1240 690 1460 670 1600 700 V900 H0Z" fill="#13203f"/>
+    <g fill="#13203f"><use href="#keep" x="470" y="690" transform="scale(1)"/><use href="#keep" x="1420" y="694"/></g>
+    <g>
+      <path class="flag" d="M468 542 h46 l-10 14 10 14 h-46z" fill="#FFB224" style="animation-delay:-.5s"/>
+      <path class="flag" d="M1418 546 h46 l-10 14 10 14 h-46z" fill="#E33B3B" style="animation-delay:-1.6s"/>
+    </g>
+    <path d="M0 800 C300 760 520 790 800 770 S1300 760 1600 790 V900 H0Z" fill="#0A1128"/>
+  </svg>
+  <div class="inner">
+    <img class="crest" src="logo.png" alt="Blason de Flexarium : bouclier, étendard orange et épées croisées" width="280" height="280">
+    <h1>Flexarium</h1>
+    <p class="tag">Serveur PvP Faction · Pays · Conquête</p>
+    <p class="lead">Fonde ton pays, recrute ta faction, mine des minerais introuvables ailleurs et plante ton drapeau sur la carte.</p>
+    <div class="cta">
+      <a class="btn" href="#rejoindre">Rejoindre le serveur</a>
+      <a class="btn ghost" href="#serveur">Découvrir</a>
+    </div>
+    <div class="ip"><span>Adresse</span><b id="ip">Annoncée bientôt</b></div>
+  </div>
+</header>
+
+<section class="band" id="serveur">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Un monde à se partager, par la diplomatie ou par l'épée</h2>
+      <div>
+        <p>Sur Flexarium, chaque joueur appartient à un pays. Les pays revendiquent des terres, s'allient, commercent ou se déclarent la guerre. Les frontières bougent au rythme des batailles.</p>
+        <p>Le serveur tourne avec notre propre mod : de nouveaux minerais, des outils qui minent en 3x3 et une monnaie, le FlexaCoin, que l'on forge soi-même.</p>
+      </div>
+    </div>
+    <div class="pillars">
+      <article class="pillar">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="12" y="6" width="4" height="46" rx="1" fill="#F4E3C3"/><path d="M16 9h26l-6 8 6 8H16z" fill="#FF6A13"/><rect x="6" y="48" width="16" height="6" fill="#5b8c2a"/></svg>
+        <h3>Pays</h3>
+        <p>Crée ta nation, choisis son nom et son drapeau, et étends ton territoire chunk après chunk.</p>
+      </article>
+      <article class="pillar">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 8l30 30-4 4L4 12z" fill="#cfd8e6"/><path d="M48 8L18 38l4 4L52 12z" fill="#cfd8e6"/><rect x="10" y="38" width="10" height="5" transform="rotate(45 15 40)" fill="#D6211B"/><rect x="36" y="38" width="10" height="5" transform="rotate(-45 41 40)" fill="#D6211B"/></svg>
+        <h3>Factions PvP</h3>
+        <p>Assauts, raids et défenses de base. Forme ta faction pour protéger ton pays ou conquérir celui des autres.</p>
+      </article>
+      <article class="pillar">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="6" width="44" height="44" rx="4" fill="#6b6f78"/><rect x="14" y="14" width="10" height="10" fill="#FF6A13"/><rect x="30" y="20" width="10" height="10" fill="#FFB224"/><rect x="18" y="32" width="10" height="10" fill="#D6211B"/></svg>
+        <h3>Contenu exclusif</h3>
+        <p>Cinq minerais inédits, des marteaux, des FlexaTools et une Forge à Pluryte pour s'équiper avant la guerre.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band ores" aria-labelledby="t-ores">
+  <div class="wrap">
+    <h2 id="t-ores">Les minerais de Flexarium</h2>
+    <p style="color:var(--soft);margin:0;max-width:40em">Du plus courant au plus rare, tous se trouvent dans les profondeurs de l'Overworld.</p>
+    <div class="oregrid" id="ores"></div>
+  </div>
+</section>
+
+<section class="band" id="rejoindre">
+  <div class="wrap join">
+    <div>
+      <h2>Prêt à planter ton drapeau ?</h2>
+      <p style="color:var(--soft);max-width:34em">Le launcher Flexarium installe tout seul Java, Minecraft 26.3, Fabric et nos mods, puis les garde à jour. Tu n'as rien à configurer.</p>
+      <div class="dl">
+        <span class="btn off" aria-disabled="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Télécharger le launcher</span>
+        <small>Windows · lien de téléchargement bientôt disponible. En attendant, demande le fichier au staff.</small>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><div><b>Télécharge et dézippe le launcher</b><span>Ouvre le dossier puis lance Flexarium.exe.</span></div></li>
+      <li><div><b>Si Windows bloque le lancement</b><span>Clique sur « Informations complémentaires » puis « Exécuter quand même ».</span></div></li>
+      <li><div><b>Connecte-toi avec ton compte Microsoft</b><span>Celui qui possède Minecraft Java Edition.</span></div></li>
+      <li><div><b>Clique sur Jouer</b><span>Le premier lancement télécharge le jeu et les mods, ça prend quelques minutes.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#accueil"><img src="logo.png" alt="" width="32" height="32" style="width:32px;height:32px">Flexarium</a>
+    <span>Serveur Minecraft PvP Faction. Non affilié à Mojang ni Microsoft.</span>
+  </div>
+</footer>
+
+<script src="auth.js"></script>
+<script>
+{
+  const ores=[
+    {n:"Pluryte",c:"#FF6A13",d:"Courant · fondu dans la Forge à Pluryte"},
+    {n:"Rhodonite",c:"#E0507A",d:"Courant · se fond au four"},
+    {n:"Kyanite",c:"#3EA6FF",d:"Peu courant · marteau 4x4"},
+    {n:"Flexarium",c:"#FFB224",d:"Rare · donne des FlexaCoins"},
+    {n:"Onirium",c:"#B04CFF",d:"Très rare · sous la couche -12"}
+  ];
+  document.getElementById('ores').innerHTML=ores.map(o=>`<div class="ore"><i style="--c:${o.c}"></i><div><b>${o.n}</b><small>${o.d}</small></div></div>`).join('');
+
+  let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  const st=document.getElementById('stars');let h='';
+  for(let i=0;i<120;i++){h+=`<circle cx="${(rnd()*1600).toFixed(0)}" cy="${(rnd()*480).toFixed(0)}" r="${(rnd()*1.6+.3).toFixed(1)}" opacity="${(rnd()*.7+.2).toFixed(2)}"/>`}
+  st.innerHTML=h;
+
+  const links=[...document.querySelectorAll('nav ul a[href^="#"]')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){links.forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id))}}},{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(x=>x&&io.observe(x));
+
+  const me=()=>{const u=window.FlxAuth?.current();const a=document.getElementById('login');document.getElementById('out').hidden=!u;
+    if(u){a.classList.add('on');a.innerHTML='<span class="av"></span><span class="nm"></span>';a.querySelector('.av').textContent=u.name[0].toUpperCase();a.querySelector('.nm').textContent=u.name;a.title='Mon compte';document.getElementById('m-staff').hidden=!u.staff}
+    else{a.classList.remove('on');a.textContent='Me connecter';a.removeAttribute('title')}};
+  const mb=document.getElementById('menu-btn'),mn=document.getElementById('menu');
+  const setMenu=o=>{mn.hidden=!o;mb.setAttribute('aria-expanded',o)};
+  mb.onclick=e=>{e.stopPropagation();setMenu(mn.hidden)};
+  mn.onclick=e=>{if(e.target.closest('a,button'))setMenu(false)};
+  document.addEventListener('click',e=>{if(!e.target.closest('.mwrap'))setMenu(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mn.hidden){setMenu(false);mb.focus()}});
+  document.getElementById('logout').onclick=()=>{window.FlxAuth.logout();setMenu(false);me()};
+  me();
+}
+</script>
+</body>
+</html>

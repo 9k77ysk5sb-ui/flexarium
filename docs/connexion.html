@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion Flexarium</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Press+Start+2P&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Même univers que l'accueil : nuit bleue, accent feu. Une seule carte centrée avec deux onglets. */
+:root{color-scheme:dark;--bg:#0A1128;--bg2:#121d3d;--navy:#1F3360;--ink:#EEF1F8;--soft:#AEB8D3;--fire:#FF6A13;--gold:#FFB224;--red:#D6211B;--cream:#F4E3C3;--line:rgba(255,255,255,.12);--bad:#ff7b6b;--ok:#6fe0a0}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100svh}
+a{color:inherit}
+nav{background:rgba(10,17,40,.86);border-bottom:1px solid var(--line)}
+nav .wrap{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:24px/1 Anton,Impact,sans-serif;letter-spacing:.02em}
+.brand img{width:40px;height:40px}
+.back{margin-left:auto;padding:10px 14px;border-radius:8px;text-decoration:none;color:var(--soft);font-weight:500}
+.back:hover{color:var(--ink);background:var(--line)}
+main{flex:1;position:relative;display:grid;place-items:center;padding:clamp(28px,6vw,72px) max(5vw,16px);isolation:isolate;overflow:hidden}
+main svg.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.card{width:min(100%,440px);background:rgba(18,29,61,.94);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,32px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.head img{width:56px;height:56px}
+h1{font:34px/1.05 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em}
+.head p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:rgba(10,17,40,.7);border-radius:12px;padding:4px;margin-bottom:20px}
+.tabs button{min-height:44px;border:0;border-radius:9px;background:none;color:var(--soft);font:600 15px Rubik,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:linear-gradient(180deg,var(--fire),var(--red));color:#fff}
+form{display:grid;gap:14px}
+form[hidden]{display:none}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+input[type=text],input[type=email],input[type=password]{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#0b1430;color:var(--ink);font:16px Rubik,sans-serif}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[aria-invalid=true]{border-color:var(--bad)}
+.pw{position:relative}
+.pw input{padding-right:84px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 10px;border:0;border-radius:7px;background:rgba(255,255,255,.08);color:var(--soft);font:500 13px Rubik,sans-serif;cursor:pointer}
+.hint{color:var(--soft);font-size:13px;font-weight:400}
+.err{color:var(--bad);font-size:13px;font-weight:400;min-height:0}
+.err:empty{display:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.check{display:flex;align-items:flex-start;gap:10px;font-weight:400;font-size:14px;color:var(--soft)}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--fire);flex:none}
+.link{background:none;border:0;padding:6px 0;color:var(--gold);font:500 14px Rubik,sans-serif;cursor:pointer;text-decoration:underline}
+.btn{min-height:48px;border:0;border-radius:10px;font:700 16px Rubik,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(180deg,var(--fire),var(--red));box-shadow:0 4px 0 #7a1410}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #7a1410}
+.meter{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s,background .2s}
+.msg{margin-top:16px;padding:12px 14px;border-radius:10px;font-size:14px;background:rgba(255,178,36,.12);border:1px solid rgba(255,178,36,.4);color:var(--cream)}
+.msg:empty{display:none}
+#me{display:grid;gap:10px}
+#me[hidden],.tabs[hidden]{display:none}
+.who{margin:0;font-size:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0}
+.stats div{background:rgba(10,17,40,.7);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stats dt{color:var(--soft);font-size:13px}
+.stats dd{margin:2px 0 0;font:22px/1.2 Anton,Impact,sans-serif;letter-spacing:.02em}
+.stats dd.st-Moderateur{color:#6fc3ff}.stats dd.st-Administrateur{color:#ff8f80}.stats dd.st-Fondateur{color:var(--gold)}
+.staffbtn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.staffbtn[hidden]{display:none}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:0 16px}
+.btn.ghost{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.test{margin:18px 0 0;color:var(--soft);font-size:13px;text-align:center}
+.alt{margin:18px 0 0;text-align:center;color:var(--soft);font-size:14px}
+footer{border-top:1px solid var(--line);background:#070c1d;color:var(--soft);font-size:14px;text-align:center;padding:20px 16px}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Navigation">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="logo.png" alt="" width="40" height="40">Flexarium</a>
+    <a class="back" href="index.html">Retour à l'accueil</a>
+  </div>
+</nav>
+
+<main>
+  <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060b1c"/><stop offset=".6" stop-color="#16244a"/><stop offset="1" stop-color="#3a2a4a"/></linearGradient></defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <g id="stars" fill="#fff"></g>
+    <path d="M0 700 C240 640 420 680 640 660 S1040 620 1240 670 1460 650 1600 680 V900 H0Z" fill="#1c2a52"/>
+    <path d="M0 800 C300 760 520 790 800 770 S1300 760 1600 790 V900 H0Z" fill="#13203f"/>
+  </svg>
+
+  <section class="card" aria-labelledby="t">
+    <div class="head">
+      <img src="logo.png" alt="" width="56" height="56">
+      <div><h1 id="t">Mon compte</h1><p>Retrouve ton pays et ta faction.</p></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-in" aria-controls="f-in" aria-selected="true">Se connecter</button>
+      <button type="button" role="tab" id="tab-up" aria-controls="f-up" aria-selected="false">Créer un compte</button>
+    </div>
+
+    <form id="f-in" role="tabpanel" aria-labelledby="tab-in" novalidate>
+      <label>Pseudo Minecraft ou e-mail
+        <input type="text" id="in-id" autocomplete="username" required>
+        <span class="err" id="in-id-e"></span>
+      </label>
+      <label>Mot de passe
+        <span class="pw"><input type="password" id="in-pw" autocomplete="current-password" required><button type="button" data-eye="in-pw">Afficher</button></span>
+        <span class="err" id="in-pw-e"></span>
+      </label>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="in-rem">Rester connecté</label>
+        <button type="button" class="link" id="forgot">Mot de passe oublié ?</button>
+      </div>
+      <button class="btn" type="submit">Se connecter</button>
+      <p class="alt">Pas encore de compte ? <button type="button" class="link" data-go="up">Créer un compte</button></p>
+    </form>
+
+    <form id="f-up" role="tabpanel" aria-labelledby="tab-up" novalidate hidden>
+      <label>Pseudo Minecraft
+        <input type="text" id="up-name" autocomplete="nickname" maxlength="16" required>
+        <span class="hint">3 à 16 caractères : lettres, chiffres et _ (comme en jeu).</span>
+        <span class="err" id="up-name-e"></span>
+      </label>
+      <label>Adresse e-mail
+        <input type="email" id="up-mail" autocomplete="email" required>
+        <span class="err" id="up-mail-e"></span>
+      </label>
+      <label>Mot de passe
+        <span class="pw"><input type="password" id="up-pw" autocomplete="new-password" required><button type="button" data-eye="up-pw">Afficher</button></span>
+        <span class="meter" aria-hidden="true"><i id="meter"></i></span>
+        <span class="hint" id="pw-hint">8 caractères minimum, avec au moins un chiffre.</span>
+        <span class="err" id="up-pw-e"></span>
+      </label>
+      <label>Confirmer le mot de passe
+        <input type="password" id="up-pw2" autocomplete="new-password" required>
+        <span class="err" id="up-pw2-e"></span>
+      </label>
+      <label class="check"><input type="checkbox" id="up-rules">J'accepte le règlement du serveur Flexarium.</label>
+      <span class="err" id="up-rules-e"></span>
+      <button class="btn" type="submit">Créer mon compte</button>
+      <p class="alt">Déjà un compte ? <button type="button" class="link" data-go="in">Se connecter</button></p>
+    </form>
+
+    <p class="msg" id="msg" role="status"></p>
+    <div id="me" hidden>
+      <p class="who">Connecté en tant que <b id="me-name"></b></p>
+      <p class="hint" id="me-mail"></p>
+      <dl class="stats">
+        <div><dt>Grade</dt><dd id="me-grade"></dd></div>
+        <div><dt>Statut</dt><dd id="me-statut"></dd></div>
+      </dl>
+      <a class="btn staffbtn" id="me-staff" href="staff.html" hidden>Ouvrir l'espace staff</a>
+      <div class="acts"><a class="btn" href="index.html">Aller à l'accueil</a><button type="button" class="btn ghost" id="logout">Se déconnecter</button></div>
+    </div>
+    <p class="test">Mode test : les comptes restent dans ce navigateur, rien n'est envoyé.</p>
+  </section>
+</main>
+
+<footer>Flexarium, serveur Minecraft PvP Faction. Non affilié à Mojang ni Microsoft.</footer>
+
+<script src="auth.js"></script>
+<script>
+{
+  const $=id=>document.getElementById(id);
+  let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647;let h='';
+  for(let i=0;i<110;i++)h+=`<circle cx="${(rnd()*1600)|0}" cy="${(rnd()*600)|0}" r="${(rnd()*1.6+.3).toFixed(1)}" opacity="${(rnd()*.7+.2).toFixed(2)}"/>`;
+  $('stars').innerHTML=h;
+
+  const msg=$('msg');
+  const show=t=>{const up=t==='up';$('tab-in').setAttribute('aria-selected',!up);$('tab-up').setAttribute('aria-selected',up);$('f-in').hidden=up;$('f-up').hidden=!up;msg.textContent='';try{location.hash=up?'inscription':'connexion'}catch(e){}};
+  $('tab-in').onclick=()=>show('in');$('tab-up').onclick=()=>show('up');
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+
+  document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.eye);const v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'Masquer':'Afficher'});
+
+  const err=(id,t)=>{$(id+'-e').textContent=t||'';const f=$(id);if(f)f.setAttribute('aria-invalid',t?'true':'false');return !t};
+  const A=window.FlxAuth;
+  const render=()=>{const u=A.current();const on=!!u;$('me').hidden=!on;document.querySelector('.tabs').hidden=on;if(on){$('f-in').hidden=true;$('f-up').hidden=true;$('me-name').textContent=u.name;$('me-mail').textContent=u.mail;$('me-grade').textContent=u.grade;const st=$('me-statut');st.textContent=u.statut==='Joueur'?'Joueur (pas staff)':u.statut;st.className='st-'+u.statut.normalize('NFD').replace(/[\u0300-\u036f]/g,'');$('me-staff').hidden=!u.staff;$('t').textContent='Bienvenue';}else{$('t').textContent='Mon compte';show(location.hash==='#inscription'?'up':'in')}};
+  $('logout').onclick=()=>{A.logout();msg.textContent='Tu es déconnecté.';render();msg.textContent='Tu es déconnecté.'};
+
+  $('f-in').addEventListener('submit',async e=>{e.preventDefault();
+    const a=err('in-id',$('in-id').value.trim()?'':'Indique ton pseudo ou ton e-mail.');
+    const b=err('in-pw',$('in-pw').value?'':'Indique ton mot de passe.');
+    msg.textContent='';if(!(a&&b))return;
+    const r=await A.login($('in-id').value,$('in-pw').value,$('in-rem').checked);
+    if(r.error){err('in-pw','Pseudo, e-mail ou mot de passe incorrect.');return}
+    location.href='index.html';
+  });
+  $('forgot').onclick=()=>{msg.textContent='En mode test, il n\'y a pas d\'e-mail de réinitialisation : crée simplement un nouveau compte.'};
+
+  const score=p=>(p.length>=8)+(p.length>=12)+/\d/.test(p)+/[A-Z]/.test(p)+/[^A-Za-z0-9]/.test(p);
+  $('up-pw').addEventListener('input',()=>{const n=score($('up-pw').value);const m=$('meter');m.style.width=(n*20)+'%';m.style.background=n<3?'var(--bad)':n<4?'var(--gold)':'var(--ok)';$('pw-hint').textContent=['8 caractères minimum, avec au moins un chiffre.','Trop faible','Faible','Correct','Solide','Très solide'][n]});
+
+  $('f-up').addEventListener('submit',async e=>{e.preventDefault();
+    const n=$('up-name').value.trim(),m=$('up-mail').value.trim(),p=$('up-pw').value,p2=$('up-pw2').value;
+    const ok=[
+      err('up-name',/^[A-Za-z0-9_]{3,16}$/.test(n)?'':'Pseudo invalide : 3 à 16 lettres, chiffres ou _.'),
+      err('up-mail',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)?'':'Adresse e-mail invalide.'),
+      err('up-pw',p.length>=8&&/\d/.test(p)?'':'8 caractères minimum, avec au moins un chiffre.'),
+      err('up-pw2',p2&&p2===p?'':'Les deux mots de passe ne correspondent pas.'),
+      err('up-rules',$('up-rules').checked?'':'Tu dois accepter le règlement.')
+    ].every(Boolean);
+    msg.textContent='';if(!ok)return;
+    const r=await A.signup(n,m,p);
+    if(r.error){err(r.error==='name'?'up-name':'up-mail',r.text);return}
+    location.href='index.html';
+  });
+  render();
+}
+</script>
+</body>
+</html>
