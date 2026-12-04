@@ -8,7 +8,7 @@ window.FlxAuth=(()=>{
   /* Statut : Joueur n'est pas staff. Rang = pouvoir. */
   const STATUTS=['Joueur','Modérateur','Administrateur','Fondateur'];
   /* Pseudos Fondateurs (en minuscules). Tout autre nouveau compte est Joueur et Novice. */
-  const FONDATEURS=[];
+  const FONDATEURS=['racc00n'];
   const rank=s=>Math.max(0,STATUTS.indexOf(s));
   const save=a=>L.setItem('flx-accounts',JSON.stringify(a));
   const accounts=()=>{
