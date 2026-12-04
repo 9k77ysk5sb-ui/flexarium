@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://mc-heads.net; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Flexarium</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <img src="img/logo-256.png" alt="">
+      <span>FLEXARIUM</span>
+      <small>LAUNCHER</small>
+    </div>
+    <nav class="links">
+      <button class="link" data-open="site">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-3a15.7 15.7 0 0 0-1.3-3.9A8 8 0 0 1 18.9 8ZM12 4c.8 1.1 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.9 1.9-4ZM4.3 14a8 8 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3Zm.8 2h3a15.7 15.7 0 0 0 1.3 3.9A8 8 0 0 1 5.1 16Zm3-8h-3a8 8 0 0 1 4.3-3.9C8.9 5.3 8.4 6.6 8.1 8ZM12 20c-.8-1.1-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.9-1.9 4Zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4Zm.3 5.9c.6-1.2 1-2.5 1.3-3.9h3a8 8 0 0 1-4.3 3.9Zm1.7-5.9a16.5 16.5 0 0 0 0-4h3.4a8 8 0 0 1 0 4h-3.4Z"/></svg>
+        Site web
+      </button>
+      <button class="link" data-open="discord">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 5.3A17 17 0 0 0 15.4 4l-.5 1.1a15.6 15.6 0 0 0-5.8 0L8.6 4a17 17 0 0 0-4.2 1.3C1.7 9.3 1 13.2 1.3 17a17 17 0 0 0 5.2 2.6l1.1-1.8c-.6-.2-1.2-.5-1.7-.8l.4-.3a12.2 12.2 0 0 0 11.4 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-2.7-11.7ZM8.5 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg>
+        Discord
+      </button>
+      <button class="account-btn" id="accountBtn" aria-haspopup="dialog">
+        <span class="head" id="accountHead"></span>
+        <span id="accountLabel">Mon compte</span>
+      </button>
+    </nav>
+    <div class="winctl">
+      <button data-win="min" aria-label="Réduire"><svg viewBox="0 0 12 12"><path d="M2 6.5h8" /></svg></button>
+      <button data-win="max" aria-label="Agrandir"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg></button>
+      <button data-win="close" class="close" aria-label="Fermer"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+    </div>
+  </header>
+
+  <main class="hero">
+    <div class="banner" aria-hidden="true"></div>
+    <canvas id="embers" aria-hidden="true"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+  </main>
+
+  <section class="dock">
+    <div class="server">
+      <img src="img/logo-256.png" alt="">
+      <div>
+        <p class="kicker">SERVEUR PVP FACTION</p>
+        <h2 id="serverName">Flexarium</h2>
+        <p class="meta"><span class="dot" id="serverDot"></span><span id="serverAddr">Adresse annoncée bientôt</span></p>
+      </div>
+    </div>
+
+    <div class="status" id="status">
+      <div class="status-top"><span id="statusLabel">Prêt à jouer</span><span id="statusPct"></span></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="pack-row">
+        <p class="pack" id="pack">Minecraft 26.3 · Fabric · Pluryte</p>
+        <button class="upd" id="updBtn" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6l3.3-3.3 1.4 1.4L12 16.4l-4.7-4.7 1.4-1.4 3.3 3.3V3h2ZM5 19h14v2H5v-2Z"/></svg>
+          <span id="updLabel">Mettre à jour</span>
+        </button>
+      </div>
+    </div>
+
+    <button class="play" id="play">
+      <span class="play-label" id="playLabel">JOUER</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+  </section>
+</div>
+
+<div class="drawer-bg" id="drawerBg" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+  <div class="drawer-head">
+    <h2 id="drawerTitle">Mon compte</h2>
+    <button class="x" id="drawerClose" aria-label="Fermer"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+  </div>
+
+  <div class="card" id="loggedOut">
+    <img class="crest" src="img/logo-256.png" alt="">
+    <h3>Connecte ton compte</h3>
+    <p>Il faut un compte Microsoft qui possède Minecraft Java Edition pour rejoindre Flexarium.</p>
+    <button class="ms" id="loginBtn">
+      <svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
+      Se connecter avec Microsoft
+    </button>
+    <p class="err" id="loginErr" hidden></p>
+  </div>
+
+  <div class="card" id="loggedIn" hidden>
+    <div class="profile">
+      <img id="skinHead" alt="">
+      <div>
+        <p class="kicker">CONNECTÉ</p>
+        <h3 id="profileName"></h3>
+        <p class="small">Compte Microsoft · Minecraft Java</p>
+      </div>
+    </div>
+    <button class="ghost" id="logoutBtn">Se déconnecter</button>
+  </div>
+
+  <div class="card">
+    <h3 class="h-small">Paramètres du jeu</h3>
+    <label class="ram" for="ram"><span>Mémoire allouée</span><b id="ramVal"></b></label>
+    <input type="range" id="ram" min="2048" max="8192" step="512">
+    <p class="small" id="ramHint"></p>
+    <button class="ghost" id="folderBtn">Ouvrir le dossier du jeu</button>
+  </div>
+  <p class="version" id="version"></p>
+</aside>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

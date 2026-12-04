@@ -1,0 +1,22 @@
+{
+  "modpack": "2026.12.04",
+  "notes": "Flexarium 2.0 : minerais pierre et deepslate, armure 3D",
+  "launcher": {
+    "version": "1.1.0",
+    "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest"
+  },
+  "mods": [
+    {
+      "file": "fabric-api-0.168.0+26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04/fabric-api-0.168.0%2B26.3.jar",
+      "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
+      "size": 1875408
+    },
+    {
+      "file": "pluryte-1.0.0.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.04/pluryte-1.0.0.jar",
+      "sha1": "a469586d6227d2f5322583f352102f714adfb00e",
+      "size": 339264
+    }
+  ]
+}
