@@ -2,8 +2,7 @@
 (function(){
   var calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var html = document.documentElement, KEY = 'flx-cine';
-  var NOMS = {'index.html':'Accueil','':'Accueil','connexion.html':'Mon compte','staff.html':'Espace staff',
-    '#accueil':'Accueil','#serveur':'Le serveur','#rejoindre':'Rejoindre','#comptes':'Comptes'};
+  var NOMS = {'index.html':'Accueil','':'Accueil','connexion.html':'Mon compte','staff.html':'Espace staff'};
   var arrivee = null;
   try { arrivee = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch(e){}
   if (arrivee && !calme) html.classList.add('flx-cover');
@@ -42,7 +41,13 @@
     if (arrivee && !calme) {
       dest.textContent = arrivee; cine.className = 'flx-cine hold';
       html.classList.remove('flx-cover');
-      setTimeout(sortie, 250);
+      // On garde le rideau fermé tant que le compte n'est pas chargé, pour ne pas voir la page changer en dessous.
+      var attendre = function(){
+        var A = window.FlxAuth;
+        var pret = A && A.ready ? A.ready : new Promise(function(r){ addEventListener('flx-auth', function(){ (window.FlxAuth.ready||Promise.resolve()).then(r); }, {once:true}); });
+        Promise.race([pret, new Promise(function(r){ setTimeout(r, 4000); })]).then(function(){ setTimeout(sortie, 350); });
+      };
+      attendre();
     } else if (!calme) { entree(); }
   });
   addEventListener('pageshow', function(e){ if (e.persisted && cine) { cine.className = 'flx-cine'; busy = false; } });
@@ -55,19 +60,7 @@
     if (url.origin !== location.origin) return;
     var fichier = url.pathname.split('/').pop();
     var memePage = url.pathname === location.pathname || (fichier === '' && /\/index\.html$/.test(location.pathname)) || (fichier === 'index.html' && /\/$/.test(location.pathname));
-    if (memePage) {
-      if (!url.hash) return;
-      var cible = document.getElementById(decodeURIComponent(url.hash.slice(1)));
-      if (!cible || !a.closest('nav, .menu, header')) return;
-      e.preventDefault();
-      var nom = NOMS[url.hash] || a.querySelector('b')?.textContent || a.textContent.trim();
-      jouer(nom, function(){
-        cible.scrollIntoView({behavior:'instant', block:'start'});
-        history.replaceState(null, '', url.hash);
-        setTimeout(sortie, 120);
-      });
-      return;
-    }
+    if (memePage) return; // même page : défilement doux normal, pas de rideau
     if (!/\.html$|\/$/.test(url.pathname)) return;
     e.preventDefault();
     var n = NOMS[fichier] || (a.querySelector('b') ? a.querySelector('b').textContent : a.textContent.trim());
