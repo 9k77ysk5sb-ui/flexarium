@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.05.8",
-  "notes": "Menu admin fusionné avec rankadmin, onglet Session actuelle",
+  "modpack": "2026.12.05.9",
+  "notes": "Liste des joueurs (Tab) avec en-tête Flexarium",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.8/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.9/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.8/pluryte-1.0.0.jar",
-      "sha1": "edc4f43d165495598007b2a3d678a97a2dd66bd6",
-      "size": 10283477
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.9/pluryte-1.0.0.jar",
+      "sha1": "b910d55b53f00f7a40cefd59bb3e7710cb197b26",
+      "size": 10287421
     }
   ]
 }
