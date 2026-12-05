@@ -144,6 +144,8 @@ $('play').onclick = async () => {
 
 // ---------- Mises à jour ----------
 let upd = null
+let launcherReady = null
+api.onLauncherReady(({ version }) => { launcherReady = version; renderUpdate(); toast(`Launcher v${version} prêt : il s'installera au prochain démarrage.`) })
 function packText () {
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
   const mods = upd && upd.current ? ` · mods ${esc(upd.current)}` : ''
@@ -154,19 +156,23 @@ function renderUpdate () {
   const b = $('updBtn')
   b.classList.remove('launcher')
   if (upd && upd.modsUpdate) { b.hidden = false; $('updLabel').textContent = 'Mettre à jour' }
-  else if (upd && upd.launcherUpdate) { b.hidden = false; b.classList.add('launcher'); $('updLabel').textContent = 'Nouveau launcher ' + upd.launcherUpdate.version }
+  else if (upd && upd.launcherUpdate) { b.hidden = false; b.classList.add('launcher'); $('updLabel').textContent = launcherReady ? 'Redémarrer pour la v' + upd.launcherUpdate.version : 'Launcher v' + upd.launcherUpdate.version + '…' }
   else b.hidden = true
   packText()
 }
 async function checkUpdates (silent) {
   const r = await api.checkUpdate()
+  launcherReady = await api.launcherReady()
   upd = r
   renderUpdate()
   if (!r.ok && !silent) toast(r.error)
   if (r.ok && r.modsUpdate) toast(`Nouvelle version des mods disponible (${r.latest}).` + (r.notes ? ' ' + r.notes : ''))
 }
 $('updBtn').onclick = async () => {
-  if (upd && !upd.modsUpdate && upd.launcherUpdate) { api.openLauncherUpdate(); return }
+  if (upd && !upd.modsUpdate && upd.launcherUpdate) {
+    if (!launcherReady) { toast('Téléchargement de la nouvelle version du launcher…'); return }
+    const r = await api.openLauncherUpdate(); if (r && r.error) toast(r.error); return
+  }
   if (busy) return
   busy = true; setPlay('busy'); $('updBtn').disabled = true
   setStatus('Mise à jour des mods…', 0, true)

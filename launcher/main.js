@@ -1,7 +1,24 @@
+// ---------- Amorce : si une version plus récente du launcher a été téléchargée, on la charge ----------
+// (le .exe reste le même ; seul le code du launcher, app.asar, est remplacé)
 const { app, BrowserWindow, ipcMain, shell, safeStorage } = require('electron')
 const path = require('path')
 const fs = require('fs')
 const os = require('os')
+const selfUpdate = require('./core/selfupdate')
+const PKG = require('./package.json')
+if (!process.env.FLEXARIUM_LOADED) {
+  process.env.FLEXARIUM_LOADED = '1'
+  const next = selfUpdate.pending(app.getPath('userData'), PKG.version)
+  if (next) {
+    try {
+      require(path.join(next, 'main.js'))
+      return // eslint-disable-line no-unreachable
+    } catch (e) {
+      console.error('Version téléchargée illisible, retour à la version installée', e)
+      selfUpdate.discard(app.getPath('userData'))
+    }
+  }
+}
 const game = require('./core/game')
 const updates = require('./core/updates')
 const { FlexAccount } = require('./core/flexaccount')
@@ -99,7 +116,7 @@ function createWindow () {
 
 const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data) }
 
-ipcMain.handle('config', () => ({ ...cfg, version: app.getVersion() }))
+ipcMain.handle('config', () => ({ ...cfg, version: PKG.version }))
 ipcMain.handle('settings:get', () => ({ ...readSettings(), totalMb: Math.floor(os.totalmem() / 1048576), gameDir: game.defaultRoot() }))
 ipcMain.handle('settings:set', (e, s) => { const cur = readSettings(); const next = { ...cur, ramMb: Number(s.ramMb) || cur.ramMb }; writeSettings(next); return next })
 ipcMain.handle('open', (e, what) => {
@@ -116,12 +133,13 @@ ipcMain.on('win', (e, action) => {
   else if (action === 'close') win.close()
 })
 
-const updOpts = () => ({ root: game.defaultRoot(), bundledDir: modsDir(), bundledVersion: cfg.modpack, updateUrl: cfg.updateUrl, appVersion: app.getVersion() })
+const updOpts = () => ({ root: game.defaultRoot(), bundledDir: modsDir(), bundledVersion: cfg.modpack, updateUrl: cfg.updateUrl, appVersion: PKG.version })
 const modsInfo = () => updates.active(game.defaultRoot(), modsDir(), cfg.modpack)
 
 ipcMain.handle('update:check', async () => {
   try {
     lastCheck = await updates.check(updOpts())
+    prepareLauncher() // téléchargement en arrière-plan, appliqué au prochain démarrage
     const { manifest, ...pub } = lastCheck
     return { ok: true, ...pub }
   } catch (e) {
@@ -138,7 +156,24 @@ ipcMain.handle('update:apply', async () => {
   if (!lastCheck || !lastCheck.modsUpdate) return { ok: true, current: modsInfo().version }
   try { return { ok: true, current: await applyUpdate() } } catch (e) { return { ok: false, error: e.message || String(e) } }
 })
-ipcMain.handle('update:openLauncher', () => { if (lastCheck && lastCheck.launcherUpdate && lastCheck.launcherUpdate.url) shell.openExternal(lastCheck.launcherUpdate.url) })
+let launcherReady = null // version téléchargée, prête au prochain démarrage
+async function prepareLauncher () {
+  const l = lastCheck && lastCheck.launcherUpdate
+  if (!l || !l.asar || launcherReady === l.version) return launcherReady
+  try {
+    await selfUpdate.download(dataDir(), l, PKG.version)
+    launcherReady = l.version
+    send('launcher-ready', { version: l.version })
+  } catch (e) { console.error('Mise à jour du launcher impossible', e) }
+  return launcherReady
+}
+ipcMain.handle('update:launcherReady', () => launcherReady)
+ipcMain.handle('update:openLauncher', async () => {
+  if (gameProcess) return { ok: false, error: 'Ferme Minecraft avant de redémarrer le launcher.' }
+  if (await prepareLauncher()) { app.relaunch(); app.exit(0); return { ok: true } }
+  if (lastCheck && lastCheck.launcherUpdate && lastCheck.launcherUpdate.url) shell.openExternal(lastCheck.launcherUpdate.url)
+  return { ok: false }
+})
 
 ipcMain.handle('account:get', async () => publicAccount() || await restoreSession())
 ipcMain.handle('account:login', async () => {
@@ -181,7 +216,7 @@ ipcMain.handle('play', async () => {
       bundledModsDir: modsInfo().dir,
       cfg,
       ramMb: settings.ramMb,
-      launcherVersion: app.getVersion(),
+      launcherVersion: PKG.version,
       auth: { name: session.mc.profile.name, uuid: session.mc.profile.id, token: session.mc.mcToken, xuid: session.mc.xuid },
       progress: (label, done, total) => send('progress', { label, done, total })
     })

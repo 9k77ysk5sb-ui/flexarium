@@ -2,8 +2,13 @@
   "modpack": "2026.12.05.1",
   "notes": "Menu /adminmenu, /tempmute, /gemmes",
   "launcher": {
-    "version": "1.2.0",
-    "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest"
+    "version": "1.3.0",
+    "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
+    "asar": {
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/launcher-builds/1.3.0/app.asar",
+      "sha1": "41d3d778c0f85a693e42dacc0900db824cfb4ed8",
+      "size": 2030546
+    }
   },
   "mods": [
     {

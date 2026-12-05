@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('flexarium', {
   logout: () => ipcRenderer.invoke('account:logout'),
   checkUpdate: () => ipcRenderer.invoke('update:check'),
   applyUpdate: () => ipcRenderer.invoke('update:apply'),
+  launcherReady: () => ipcRenderer.invoke('update:launcherReady'),
+  onLauncherReady: cb => ipcRenderer.on('launcher-ready', (e, d) => cb(d)),
   openLauncherUpdate: () => ipcRenderer.invoke('update:openLauncher'),
   flexGet: () => ipcRenderer.invoke('flex:get'),
   flexRefresh: () => ipcRenderer.invoke('flex:refresh'),

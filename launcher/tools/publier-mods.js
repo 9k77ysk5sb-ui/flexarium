@@ -9,6 +9,8 @@ const mods = fs.readdirSync(dir).filter(f => f.endsWith('.jar')).sort().map(file
   const buf = fs.readFileSync(path.join(dir, file))
   return { file, url: base.replace(/\/$/, '') + '/' + encodeURIComponent(file), sha1: crypto.createHash('sha1').update(buf).digest('hex'), size: buf.length }
 })
-const manifest = { modpack, notes, launcher: { version: pkg.version, url: process.env.LAUNCHER_URL || '' }, mods }
+let launcher = { version: pkg.version, url: process.env.LAUNCHER_URL || '' }
+try { const old = JSON.parse(fs.readFileSync('manifest.json', 'utf8')); if (old.launcher && old.launcher.asar) launcher = old.launcher } catch {}
+const manifest = { modpack, notes, launcher, mods }
 fs.writeFileSync('manifest.json', JSON.stringify(manifest, null, 2) + '\n')
 console.log(JSON.stringify(manifest, null, 2))
