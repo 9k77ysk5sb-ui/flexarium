@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.05.15",
-  "notes": "Menu /kit et bouton Kits dans /adminmenu",
+  "modpack": "2026.12.05.16",
+  "notes": "Éditeur de grades et permissions dans /adminmenu",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.15/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.16/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.15/pluryte-1.0.0.jar",
-      "sha1": "fbbb49e6baec5e5ad9fe214da49fe4979cec0dd3",
-      "size": 12684516
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.16/pluryte-1.0.0.jar",
+      "sha1": "46b7b5c017b49682d06b2fa0279719a425cd4dab",
+      "size": 12723857
     }
   ]
 }
