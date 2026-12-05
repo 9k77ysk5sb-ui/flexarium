@@ -71,6 +71,16 @@ ipcMain.handle('flex:refresh', () => flexWrap(() => flex.profile()))
 ipcMain.handle('flex:login', (e, mail, pw) => flexWrap(() => flex.login(mail, pw)))
 ipcMain.handle('flex:logout', () => { flex.logout(); return true })
 
+// Fichier lu par le mod en solo pour reprendre le rôle et le grade du site (Fondateur, Admin…).
+async function writeSiteAccount () {
+  const file = path.join(game.defaultRoot(), 'flexarium-compte.json')
+  let p = null
+  try { if (flex.s) p = await flex.profile() } catch (e) { console.error('Profil du site indisponible', e) }
+  fs.mkdirSync(game.defaultRoot(), { recursive: true })
+  if (!p) { fs.rmSync(file, { force: true }); return }
+  fs.writeFileSync(file, JSON.stringify({ pseudo: p.name, statut: p.statut, grade: p.grade, argent: p.argent, gemmes: p.gemmes, maj: new Date().toISOString() }, null, 2), 'utf8')
+}
+
 async function msmc () { return require('msmc') }
 
 function publicAccount () {
@@ -210,6 +220,7 @@ ipcMain.handle('play', async () => {
     }
     // Une mise à jour des mods en attente est installée avant de jouer, pour rester compatible avec le serveur.
     if (lastCheck && lastCheck.modsUpdate) await applyUpdate()
+    await writeSiteAccount()
     const settings = readSettings()
     const child = await game.launch({
       root: game.defaultRoot(),

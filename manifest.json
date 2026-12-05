@@ -2,12 +2,12 @@
   "modpack": "2026.12.05.5",
   "notes": "Fond de la boutique et opérateur automatique en solo",
   "launcher": {
-    "version": "1.3.0",
+    "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
     "asar": {
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/launcher-builds/1.3.0/app.asar",
-      "sha1": "41d3d778c0f85a693e42dacc0900db824cfb4ed8",
-      "size": 2030546
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/launcher-builds/1.3.1/app.asar",
+      "sha1": "8ed86c552dd18886e43978cd817079ed1eb4a838",
+      "size": 2031199
     }
   },
   "mods": [
