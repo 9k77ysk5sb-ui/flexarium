@@ -12,6 +12,10 @@ contextBridge.exposeInMainWorld('flexarium', {
   checkUpdate: () => ipcRenderer.invoke('update:check'),
   applyUpdate: () => ipcRenderer.invoke('update:apply'),
   openLauncherUpdate: () => ipcRenderer.invoke('update:openLauncher'),
+  flexGet: () => ipcRenderer.invoke('flex:get'),
+  flexRefresh: () => ipcRenderer.invoke('flex:refresh'),
+  flexLogin: (mail, pw) => ipcRenderer.invoke('flex:login', mail, pw),
+  flexLogout: () => ipcRenderer.invoke('flex:logout'),
   play: () => ipcRenderer.invoke('play'),
   onProgress: cb => ipcRenderer.on('progress', (e, d) => cb(d)),
   onGame: cb => ipcRenderer.on('game', (e, d) => cb(d))

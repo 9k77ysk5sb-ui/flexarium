@@ -4,6 +4,7 @@ const fs = require('fs')
 const os = require('os')
 const game = require('./core/game')
 const updates = require('./core/updates')
+const { FlexAccount } = require('./core/flexaccount')
 const cfg = require('./config.json')
 
 let win
@@ -37,6 +38,21 @@ function loadToken () {
     return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(raw) : raw.toString('utf8')
   } catch { return null }
 }
+
+function secretStore (name) {
+  const file = () => path.join(dataDir(), name)
+  return {
+    save (str) { fs.mkdirSync(dataDir(), { recursive: true }); fs.writeFileSync(file(), safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(str) : Buffer.from(str, 'utf8')) },
+    load () { try { const raw = fs.readFileSync(file()); return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(raw) : raw.toString('utf8') } catch { return null } },
+    clear () { try { fs.rmSync(file(), { force: true }) } catch {} }
+  }
+}
+const flex = new FlexAccount(secretStore('flexarium.bin'))
+const flexWrap = async fn => { try { return { ok: true, profile: await fn() } } catch (e) { return { ok: false, error: e.message || String(e) } } }
+ipcMain.handle('flex:get', () => flexWrap(() => flex.restore()))
+ipcMain.handle('flex:refresh', () => flexWrap(() => flex.profile()))
+ipcMain.handle('flex:login', (e, mail, pw) => flexWrap(() => flex.login(mail, pw)))
+ipcMain.handle('flex:logout', () => { flex.logout(); return true })
 
 async function msmc () { return require('msmc') }
 
@@ -87,7 +103,8 @@ ipcMain.handle('config', () => ({ ...cfg, version: app.getVersion() }))
 ipcMain.handle('settings:get', () => ({ ...readSettings(), totalMb: Math.floor(os.totalmem() / 1048576), gameDir: game.defaultRoot() }))
 ipcMain.handle('settings:set', (e, s) => { const cur = readSettings(); const next = { ...cur, ramMb: Number(s.ramMb) || cur.ramMb }; writeSettings(next); return next })
 ipcMain.handle('open', (e, what) => {
-  const url = what === 'site' ? cfg.siteUrl : what === 'discord' ? cfg.discordUrl : null
+  const site = (cfg.siteUrl || '').replace(/\/?$/, '/')
+  const url = what === 'site' ? cfg.siteUrl : what === 'discord' ? cfg.discordUrl : what === 'signup' || what === 'forgot' ? site + 'connexion.html' : null
   if (url) { shell.openExternal(url); return true }
   if (what === 'folder') { fs.mkdirSync(game.defaultRoot(), { recursive: true }); shell.openPath(game.defaultRoot()); return true }
   return false

@@ -50,6 +50,7 @@ function setStatus (label, pct, isBusy) {
 function headUrl (uuid) { return `https://mc-heads.net/avatar/${uuid}/96` }
 
 function renderAccount () {
+  if (typeof flexProfile !== 'undefined' && flexProfile) setTimeout(renderFlex)
   const btn = $('accountBtn'); const head = $('accountHead')
   if (account) {
     btn.classList.add('on')
@@ -176,6 +177,56 @@ $('updBtn').onclick = async () => {
 }
 setInterval(() => { if (!busy) checkUpdates(true) }, 15 * 60 * 1000)
 
+// ---------- Compte Flexarium (site) ----------
+const GRADE_COLORS = { Novice: '#9AA6C2', Apprenti: '#5BD07A', Soldat: '#4DA3FF', Guerrier: '#FF6B5B', Chevalier: '#7FE3FF', Seigneur: '#B77BFF', 'Légende': '#FFB224' }
+const STATUT_COLORS = { 'Modérateur': '#2E9E5B', Administrateur: '#D6211B', Fondateur: 'linear-gradient(90deg,#FF6A13,#D6211B)' }
+const nf = new Intl.NumberFormat('fr-FR')
+const nfc = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 2 })
+const short = n => (n >= 1e6 ? nfc.format(n) : nf.format(n))
+let flexProfile = null
+function renderFlex () {
+  const p = flexProfile
+  $('player').hidden = false
+  $('pOut').hidden = !!p; $('pIn').hidden = !p
+  $('flexForm').hidden = !!p; $('flexIn').hidden = !p
+  if (!p) return
+  const gc = GRADE_COLORS[p.grade] || '#9AA6C2'
+  $('player').style.setProperty('--gc', gc)
+  $('pName').textContent = p.name
+  $('pGrade').textContent = p.grade
+  const st = $('pStatut')
+  st.hidden = p.statut === 'Joueur'
+  st.textContent = p.statut
+  st.style.setProperty('--sc', STATUT_COLORS[p.statut] || '#1F3360')
+  $('pArgent').textContent = short(p.argent)
+  $('pGemmes').textContent = short(p.gemmes)
+  $('pArgent').title = nf.format(p.argent) + ' argent'
+  $('pGemmes').title = nf.format(p.gemmes) + ' gemmes'
+  $('pAvatar').src = account ? headUrl(account.uuid) : `https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/96`
+  $('flexWho').textContent = p.name
+}
+$('pAvatar').onerror = function () { if (!this.src.endsWith('logo-256.png')) this.src = 'img/logo-256.png' }
+async function refreshFlex (manual) {
+  if (!flexProfile) return
+  const b = $('pRefresh'); b.classList.add('spin')
+  const r = await api.flexRefresh()
+  b.classList.remove('spin')
+  if (r.ok) { flexProfile = r.profile; renderFlex() } else if (manual) toast(r.error)
+}
+$('pLogin').onclick = () => { openDrawer(); $('flexMail').focus() }
+$('pRefresh').onclick = () => refreshFlex(true)
+$('flexForm').onsubmit = async e => {
+  e.preventDefault()
+  const b = $('flexGo'); const err = $('flexErr')
+  b.disabled = true; err.hidden = true
+  const r = await api.flexLogin($('flexMail').value, $('flexPw').value)
+  b.disabled = false; $('flexPw').value = ''
+  if (r.ok) { flexProfile = r.profile; renderFlex(); toast(`Compte ${r.profile.name} connecté !`); closeDrawer() } else { err.textContent = r.error; err.hidden = false }
+}
+$('flexOut').onclick = async () => { await api.flexLogout(); flexProfile = null; renderFlex() }
+setInterval(() => refreshFlex(false), 60 * 1000)
+addEventListener('focus', () => refreshFlex(false))
+
 // ---------- Démarrage ----------
 ;(async () => {
   cfg = await api.config()
@@ -194,4 +245,7 @@ setInterval(() => { if (!busy) checkUpdates(true) }, 15 * 60 * 1000)
   setPlay('idle')
   setStatus(account ? 'Prêt à jouer' : 'Connecte-toi via « Mon compte » pour jouer', null, false)
   checkUpdates(true)
+  const f = await api.flexGet()
+  flexProfile = f.ok ? f.profile : null
+  renderFlex()
 })()

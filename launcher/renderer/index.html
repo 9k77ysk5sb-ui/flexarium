@@ -41,6 +41,36 @@
     <div class="shade" aria-hidden="true"></div>
   </main>
 
+  <section class="player" id="player" aria-live="polite" hidden>
+    <div class="p-out" id="pOut">
+      <p class="kicker">COMPTE FLEXARIUM</p>
+      <p class="p-txt">Connecte ton compte du site pour voir ton grade, ton argent et tes gemmes.</p>
+      <button class="p-login" id="pLogin">Se connecter</button>
+    </div>
+    <div class="p-in" id="pIn" hidden>
+      <div class="p-head">
+        <img id="pAvatar" alt="">
+        <div class="p-id">
+          <p class="p-name" id="pName"></p>
+          <p class="p-tags"><span class="grade" id="pGrade"></span><span class="statut" id="pStatut" hidden></span></p>
+        </div>
+        <button class="p-refresh" id="pRefresh" aria-label="Actualiser">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4l-2.3 2.3Z"/></svg>
+        </button>
+      </div>
+      <div class="p-stats">
+        <div class="stat money">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#FFB224"/><circle cx="12" cy="12" r="6.6" fill="#E08A00"/><circle cx="12" cy="12" r="5.2" fill="#FFC94D"/><path d="M12.8 8v1.1c.9.2 1.6.8 1.8 1.7l-1.4.4c-.1-.5-.6-.8-1.2-.8-.7 0-1.1.3-1.1.7 0 .5.5.7 1.4.9 1.3.3 2.4.8 2.4 2.1 0 1-.8 1.7-1.9 1.9V17h-1.4v-1.1c-1-.2-1.8-.9-2-1.9l1.4-.4c.1.6.7 1 1.4 1 .8 0 1.2-.3 1.2-.8s-.5-.7-1.5-.9c-1.3-.3-2.3-.8-2.3-2 0-.9.7-1.6 1.8-1.8V8h1.4Z" fill="#7a4a00"/></svg>
+          <div><b id="pArgent">0</b><span>Argent</span></div>
+        </div>
+        <div class="stat gems">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l4 5-10 12L2 9l4-5Z" fill="#A86BFF"/><path d="M2 9h20L12 21 2 9Z" fill="#7B3FE0"/><path d="M6 4l3 5h6l3-5H6Z" fill="#D2B0FF"/><path d="M9 9l3 12 3-12H9Z" fill="#9255F2"/></svg>
+          <div><b id="pGemmes">0</b><span>Gemmes</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="dock">
     <div class="server">
       <img src="img/logo-256.png" alt="">
@@ -98,6 +128,22 @@
       </div>
     </div>
     <button class="ghost" id="logoutBtn">Se déconnecter</button>
+  </div>
+
+  <div class="card" id="flexCard">
+    <h3 class="h-small">Compte Flexarium</h3>
+    <form id="flexForm" class="flex-form">
+      <p class="small">Le compte créé sur le site. Il affiche ton grade, ton argent et tes gemmes.</p>
+      <label>E-mail<input type="email" id="flexMail" autocomplete="username" required></label>
+      <label>Mot de passe<input type="password" id="flexPw" autocomplete="current-password" required></label>
+      <button class="ms flex-go" id="flexGo" type="submit">Se connecter au site</button>
+      <p class="err" id="flexErr" hidden></p>
+      <p class="links"><button type="button" class="lnk" data-open="signup">Créer un compte</button><button type="button" class="lnk" data-open="forgot">Mot de passe oublié ?</button></p>
+    </form>
+    <div id="flexIn" hidden>
+      <p class="small">Connecté en tant que <b id="flexWho"></b></p>
+      <button class="ghost" id="flexOut" type="button">Se déconnecter du site</button>
+    </div>
   </div>
 
   <div class="card">
