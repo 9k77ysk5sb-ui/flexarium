@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.05.5",
-  "notes": "Fond de la boutique et opérateur automatique en solo",
+  "modpack": "2026.12.05.6",
+  "notes": "Rôle du site repris en solo, opérateur niveau 4",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.5/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.6/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.5/pluryte-1.0.0.jar",
-      "sha1": "71a024a9c5117b3845fb035496f8725916e89558",
-      "size": 10280798
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.6/pluryte-1.0.0.jar",
+      "sha1": "61d2f6cc3b4de5c06f65ba81e46547f4a3705d8d",
+      "size": 10283612
     }
   ]
 }
