@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.05.18",
-  "notes": "XP par niveau des métiers modifiable dans /adminmenu",
+  "modpack": "2026.12.06.1",
+  "notes": "Outils du pouvoir, Forge du pouvoir, menu Outils dans /adminmenu",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.18/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.1/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.18/pluryte-1.0.0.jar",
-      "sha1": "f9cae7bb48c0958cde66b503ef3aded6de7563b0",
-      "size": 12790291
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.1/pluryte-1.0.0.jar",
+      "sha1": "687b8789c8b963bc266dd70d6a428121c9bed47b",
+      "size": 12924935
     }
   ]
 }
