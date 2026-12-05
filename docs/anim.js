@@ -21,7 +21,7 @@
   }
   function sortie(){
     cine.className = 'flx-cine out';
-    setTimeout(function(){ cine.className = 'flx-cine'; busy = false; entree(); }, 800);
+    setTimeout(function(){ cine.className = 'flx-cine'; busy = false; }, 800);
   }
   function entree(){
     var m = document.querySelector('main, .card, .layout:not([hidden]) main, .hero .inner');
@@ -48,7 +48,7 @@
         Promise.race([pret, new Promise(function(r){ setTimeout(r, 4000); })]).then(function(){ setTimeout(sortie, 350); });
       };
       attendre();
-    } else if (!calme) { entree(); }
+    }
   });
   addEventListener('pageshow', function(e){ if (e.persisted && cine) { cine.className = 'flx-cine'; busy = false; } });
 
