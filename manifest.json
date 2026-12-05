@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.05.1",
-  "notes": "Menu /adminmenu, /tempmute, /gemmes",
+  "modpack": "2026.12.05.2",
+  "notes": "Boutique /shop et nouveau fond du menu des métiers",
   "launcher": {
     "version": "1.3.0",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.1/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.2/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.1/pluryte-1.0.0.jar",
-      "sha1": "8a898bf7c1bf3e2276095bd64c08e487faf15437",
-      "size": 5087451
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.05.2/pluryte-1.0.0.jar",
+      "sha1": "fc8b35de38f390b5764e48a2b113122436216bd6",
+      "size": 7413322
     }
   ]
 }
