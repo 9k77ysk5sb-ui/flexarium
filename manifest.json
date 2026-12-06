@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.4",
-  "notes": "Claims : droits par rôle, explosions bloquées, chunks collés, carte admin (Safezone, Warzone)",
+  "modpack": "2026.12.06.5",
+  "notes": "Quêtes : menu /quete (histoire, grades, métiers, VIP, jour/semaine/mois), éditeur dans /adminmenu, PNJ des quêtes",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.4/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.5/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.4/pluryte-1.0.0.jar",
-      "sha1": "960103bf16ee8d1fbc066b3f1a8c70b67ca611b3",
-      "size": 13271944
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.5/pluryte-1.0.0.jar",
+      "sha1": "8b46a23684272cd3cf925bb9e4fd5874bf2b6360",
+      "size": 13364593
     }
   ]
 }
