@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.5",
-  "notes": "Quêtes : menu /quete (histoire, grades, métiers, VIP, jour/semaine/mois), éditeur dans /adminmenu, PNJ des quêtes",
+  "modpack": "2026.12.06.6",
+  "notes": "PNJ modifiables (10 skins, marchand, forgeron, dialogue, quêtes) et AdminKey dans /adminmenu",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.5/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.6/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.5/pluryte-1.0.0.jar",
-      "sha1": "8b46a23684272cd3cf925bb9e4fd5874bf2b6360",
-      "size": 13364593
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.6/pluryte-1.0.0.jar",
+      "sha1": "4b888beadc4a90198793f88ae5b46aec0d7ccf17",
+      "size": 13417078
     }
   ]
 }
