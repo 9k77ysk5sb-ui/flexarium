@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.9",
-  "notes": "Loups redessinés (loup gris et chef de meute), nouveaux sons pour les rats, sangliers, loups, griffons et géants, nouveaux skins pour les 16 PNJ de l'histoire.",
+  "modpack": "2026.12.06.10",
+  "notes": "Nouvelles voix des PNJ de l'histoire, plus naturelles : un timbre et un caractère par personnage.",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.9/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.10/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.9/pluryte-1.0.0.jar",
-      "sha1": "a2a9e688493c63bacc4c7252592261f5e5777c04",
-      "size": 15184940
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.10/pluryte-1.0.0.jar",
+      "sha1": "1d9a5af9398c17c5b5609b0ca414322e255a2e04",
+      "size": 14881689
     }
   ]
 }
