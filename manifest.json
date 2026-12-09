@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.8",
-  "notes": "Créatures (rats, sangliers, loups, griffon) et leurs boss, géants (3 sortes, gros et maigres), Géant primordial, Obsidion le Brise-Montagnes, bestiaire /bestiaire, skins et voix des PNJ, PNJ déplacés par joueur après une étape",
+  "modpack": "2026.12.06.9",
+  "notes": "Loups redessinés (loup gris et chef de meute), nouveaux sons pour les rats, sangliers, loups, griffons et géants, nouveaux skins pour les 16 PNJ de l'histoire.",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.8/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.9/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.8/pluryte-1.0.0.jar",
-      "sha1": "f1f18d851b64cdee77f9c01bb1dd17de1262fd45",
-      "size": 14520418
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.9/pluryte-1.0.0.jar",
+      "sha1": "a2a9e688493c63bacc4c7252592261f5e5777c04",
+      "size": 15184940
     }
   ]
 }
