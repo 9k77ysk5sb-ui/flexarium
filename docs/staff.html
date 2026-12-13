@@ -147,7 +147,7 @@ td select:disabled{opacity:.55;cursor:not-allowed}
   </div>
 </div>
 
-<script type="module" src="auth.js?v=6"></script>
+<script type="module" src="auth.js?v=7"></script>
 <script>
 {
   const $=id=>document.getElementById(id);
@@ -155,7 +155,7 @@ td select:disabled{opacity:.55;cursor:not-allowed}
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
   let tt;const toast=(t,bad)=>{const e=$('toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>e.className='toast',3000)};
-  const RULES={1:'En tant que Modérateur, tu peux modifier le grade des joueurs. Les statuts sont gérés par les Administrateurs et Fondateurs.',2:'En tant qu\'Administrateur, tu peux modifier les grades, l\'argent et les gemmes, nommer des Modérateurs et envoyer un e-mail de réinitialisation de mot de passe.',3:'En tant que Fondateur, tu peux tout modifier, y compris nommer des Administrateurs et d\'autres Fondateurs.'};
+  const RULES={1:'En tant que Modérateur, tu peux consulter les comptes. Les modifications (grades, statuts, soldes) sont réservées aux Administrateurs et Fondateurs.',2:'En tant qu\'Administrateur, tu peux modifier les grades, l\'argent et les gemmes, nommer des Modérateurs et envoyer un e-mail de réinitialisation de mot de passe.',3:'En tant que Fondateur, tu peux tout modifier, y compris nommer des Administrateurs et d\'autres Fondateurs.'};
   const start=()=>{
     const A=window.FlxAuth;let all=[],loaded=false,target=null;
     A.STATUTS.slice(1).forEach(s=>$('f').insertAdjacentHTML('beforeend',`<option value="${s}">${s}</option>`));

@@ -86,11 +86,11 @@ const api={
     const {fs,D}=fb;const s=await fs.getDocs(fs.collection(D,'users'));
     return s.docs.map(d=>pub(d.id,d.data())).sort((p,q)=>p.created-q.created);
   },
-  /* Règles (les mêmes sont imposées par Firestore) : Modo = grades ; Admin = grades + statut jusqu'à Modérateur sur rang inférieur ; Fondateur = tout. */
+  /* Règles (les mêmes sont imposées par Firestore) : Modo = lecture seule ; Admin = grades + statut jusqu'à Modérateur sur rang inférieur ; Fondateur = tout. */
   can(m,t,field,value){
     const r=rank(m.statut),tr=rank(t.statut);
     if(r<1)return'Réservé au staff.';
-    if(field==='grade')return GRADES.includes(value)?(r===3||r>tr||m.id===t.id?'':'Tu ne peux pas modifier un membre de rang égal ou supérieur.'):'Grade inconnu.';
+    if(field==='grade')return r<2?'Seuls les Administrateurs et Fondateurs modifient les grades.':GRADES.includes(value)?(r===3||r>tr||m.id===t.id?'':'Tu ne peux pas modifier un membre de rang égal ou supérieur.'):'Grade inconnu.';
     if(field==='statut'){
       if(r<2)return'Seuls les Administrateurs et Fondateurs changent les statuts.';
       if(!STATUTS.includes(value))return'Statut inconnu.';
