@@ -28,6 +28,8 @@ function discard (userData) { try { fs.rmSync(stateFile(userData), { force: true
 
 /** Télécharge et vérifie le app.asar d'une version ({ version, asar: { url, sha1 } }). */
 async function download (userData, launcher, runningVersion) {
+  if (!/^\d+(\.\d+){1,3}$/.test(String(launcher.version))) throw new Error('Version du launcher invalide')
+  if (!launcher.asar || !/^[0-9a-f]{40}$/.test(String(launcher.asar.sha1))) throw new Error('Empreinte du launcher absente')
   if (cmp(launcher.version, runningVersion) <= 0) return null
   const name = `launcher-${launcher.version}.asar`
   const target = path.join(dir(userData), name)
@@ -36,7 +38,7 @@ async function download (userData, launcher, runningVersion) {
   if (!r.ok) throw new Error(`HTTP ${r.status}`)
   const buf = Buffer.from(await r.arrayBuffer())
   const sha1 = crypto.createHash('sha1').update(buf).digest('hex')
-  if (launcher.asar.sha1 && sha1 !== launcher.asar.sha1) throw new Error('Fichier du launcher corrompu')
+  if (sha1 !== launcher.asar.sha1) throw new Error('Fichier du launcher corrompu')
   // Electron voit les .asar comme des dossiers : on passe par le module original-fs pour écrire le fichier brut.
   const ofs = require('original-fs')
   ofs.writeFileSync(target + '.part', buf)

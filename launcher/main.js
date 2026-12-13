@@ -37,7 +37,12 @@ const modsDir = () => app.isPackaged ? path.join(process.resourcesPath, 'mods') 
 function readSettings () {
   const totalMb = Math.floor(os.totalmem() / 1048576)
   const def = { ramMb: Math.max(2048, Math.min(6144, Math.floor(totalMb / 2 / 512) * 512)) }
-  try { return { ...def, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) } } catch { return def }
+  try {
+    const s = { ...def, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }
+    const ram = Math.floor(Number(s.ramMb))
+    s.ramMb = Number.isFinite(ram) ? Math.max(1024, Math.min(ram, totalMb)) : def.ramMb
+    return s
+  } catch { return def }
 }
 function writeSettings (s) {
   fs.mkdirSync(dataDir(), { recursive: true })
@@ -96,6 +101,7 @@ async function restoreSession () {
     const auth = new Auth('select_account')
     const xbox = await auth.refresh(saved)
     const mc = await xbox.getMinecraft()
+    if (!mc.profile) return null
     session = { xbox, mc }
     saveToken(xbox.save())
     return publicAccount()
@@ -122,13 +128,17 @@ function createWindow () {
   win.once('ready-to-show', () => win.show())
   // Les liens externes s'ouvrent dans le navigateur.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' } })
+  // La fenêtre ne quitte jamais les pages du launcher : une page web n'aurait pas à recevoir l'API window.flexarium.
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url) } })
 }
 
 const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data) }
 
 ipcMain.handle('config', () => ({ ...cfg, version: PKG.version }))
 ipcMain.handle('settings:get', () => ({ ...readSettings(), totalMb: Math.floor(os.totalmem() / 1048576), gameDir: game.defaultRoot() }))
-ipcMain.handle('settings:set', (e, s) => { const cur = readSettings(); const next = { ...cur, ramMb: Number(s.ramMb) || cur.ramMb }; writeSettings(next); return next })
+ipcMain.handle('settings:set', (e, s) => { const cur = readSettings(); const totalMb = Math.floor(os.totalmem() / 1048576)
+  const want = Math.floor(Number(s && s.ramMb))
+  const next = { ...cur, ramMb: Number.isFinite(want) ? Math.max(1024, Math.min(want, totalMb)) : cur.ramMb }; writeSettings(next); return next })
 ipcMain.handle('open', (e, what) => {
   const site = (cfg.siteUrl || '').replace(/\/?$/, '/')
   const url = what === 'site' ? cfg.siteUrl : what === 'discord' ? cfg.discordUrl : what === 'signup' || what === 'forgot' ? site + 'connexion.html' : null
@@ -180,8 +190,13 @@ async function prepareLauncher () {
 ipcMain.handle('update:launcherReady', () => launcherReady)
 ipcMain.handle('update:openLauncher', async () => {
   if (gameProcess) return { ok: false, error: 'Ferme Minecraft avant de redémarrer le launcher.' }
-  if (await prepareLauncher()) { app.relaunch(); app.exit(0); return { ok: true } }
-  if (lastCheck && lastCheck.launcherUpdate && lastCheck.launcherUpdate.url) shell.openExternal(lastCheck.launcherUpdate.url)
+  if (await prepareLauncher()) {
+    // Sans ça, le launcher relancé hérite de FLEXARIUM_LOADED et redémarre sur l'ancienne version installée.
+    delete process.env.FLEXARIUM_LOADED
+    app.relaunch(); app.exit(0); return { ok: true }
+  }
+  const pageUrl = lastCheck && lastCheck.launcherUpdate && String(lastCheck.launcherUpdate.url || '')
+  if (/^https:\/\//.test(pageUrl)) shell.openExternal(pageUrl)
   return { ok: false }
 })
 

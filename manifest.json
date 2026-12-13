@@ -2,12 +2,12 @@
   "modpack": "2026.12.06.12",
   "notes": "Correction : le serveur plantait quand certains boss (comme l'Ancien des Racines) enchaînaient leurs attaques.",
   "launcher": {
-    "version": "1.3.1",
+    "version": "1.3.2",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
     "asar": {
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/launcher-builds/1.3.1/app.asar",
-      "sha1": "8ed86c552dd18886e43978cd817079ed1eb4a838",
-      "size": 2031199
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/launcher-builds/1.3.2/app.asar",
+      "sha1": "705631bb1f7299f47395be33bab2b17642ef5a81",
+      "size": 2033474
     }
   },
   "mods": [

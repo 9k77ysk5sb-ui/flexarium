@@ -31,19 +31,21 @@ service cloud.firestore {
       // Le joueur lui-même : programmer ou annuler la suppression (30 jours), mettre à jour son e-mail vérifié.
       allow update: if signedIn() && request.auth.uid == uid
         && changed().hasOnly(['deleteAt','mail'])
+        // Le Fondateur principal ne peut pas programmer la suppression de son compte.
+        && !(resource.data.nameLower == 'imracc00n' && changed().hasAny(['deleteAt']) && d().deleteAt != null)
         && (!changed().hasAny(['mail']) || d().mail == request.auth.token.email)
         && (!changed().hasAny(['deleteAt']) || d().deleteAt == null
             || (d().deleteAt is timestamp
                 && d().deleteAt > request.time + duration.value(29, 'd')
                 && d().deleteAt < request.time + duration.value(31, 'd')));
 
-      // Le staff : grade, statut, argent, gemmes.
+      // Le staff (Administrateur et Fondateur ; le Modérateur ne fait que consulter) : grade, statut, argent, gemmes.
       allow update: if signedIn()
         && changed().hasOnly(['grade','statut','argent','gemmes'])
         && d().grade in grades()
         && d().statut in statuts()
         && (!changed().hasAny(['grade'])
-            || (myRank() >= 1 && (myRank() == 3 || myRank() > rk(resource.data.statut) || request.auth.uid == uid)))
+            || (myRank() >= 2 && (myRank() == 3 || myRank() > rk(resource.data.statut) || request.auth.uid == uid)))
         && (!changed().hasAny(['statut'])
             || (myRank() == 3 && !(resource.data.nameLower == 'imracc00n'))
             || (myRank() == 2 && rk(resource.data.statut) < 2 && rk(d().statut) < 2))
@@ -70,7 +72,9 @@ service cloud.firestore {
 
     // Réservation des pseudos (garantit qu'un pseudo est unique). Ne contient que l'identifiant du compte.
     match /pseudos/{p} {
-      allow read: if true;
+      // On peut vérifier si un pseudo est pris (get), mais pas lister tous les pseudos et leurs identifiants.
+      allow get: if true;
+      allow list: if false;
       allow create: if signedIn()
         && d().keys().hasOnly(['uid'])
         && d().uid == request.auth.uid

@@ -57,7 +57,7 @@ const api={
     return{ok:true};
   },
   async logout(){if(fb)await fb.auth.signOut(fb.A)},
-  async forgot(mail){if(!fb)return'Les comptes ne sont pas encore ouverts.';try{await fb.auth.sendPasswordResetEmail(fb.A,mail.trim());return''}catch(e){return e.code==='auth/invalid-email'?'Adresse e-mail invalide.':''}},
+  async forgot(mail){if(!fb)return'Les comptes ne sont pas encore ouverts.';try{await fb.auth.sendPasswordResetEmail(fb.A,mail.trim());return''}catch(e){return e.code==='auth/invalid-email'?'Adresse e-mail invalide.':e.code==='auth/network-request-failed'?'Pas de connexion internet.':e.code==='auth/too-many-requests'?'Trop d\'essais. Réessaie dans quelques minutes.':''}},
   async reauth(pw){const {auth,A}=fb,u=A.currentUser;if(!u)return'Tu n\'es plus connecté.';try{await auth.reauthenticateWithCredential(u,auth.EmailAuthProvider.credential(u.email,pw));return''}catch(e){return e.code==='auth/too-many-requests'?'Trop d\'essais. Réessaie dans quelques minutes.':'Mot de passe actuel incorrect.'}},
   /* Suppression programmée : le compte est effacé définitivement 30 jours plus tard par la tâche automatique. */
   async deleteSelf(pw){
@@ -86,11 +86,11 @@ const api={
     const {fs,D}=fb;const s=await fs.getDocs(fs.collection(D,'users'));
     return s.docs.map(d=>pub(d.id,d.data())).sort((p,q)=>p.created-q.created);
   },
-  /* Règles (les mêmes sont imposées par Firestore) : Modo = grades ; Admin = grades + statut jusqu'à Modérateur sur rang inférieur ; Fondateur = tout. */
+  /* Règles (les mêmes sont imposées par Firestore) : Modo = lecture seule ; Admin = grades + statut jusqu'à Modérateur sur rang inférieur ; Fondateur = tout. */
   can(m,t,field,value){
     const r=rank(m.statut),tr=rank(t.statut);
     if(r<1)return'Réservé au staff.';
-    if(field==='grade')return GRADES.includes(value)?(r===3||r>tr||m.id===t.id?'':'Tu ne peux pas modifier un membre de rang égal ou supérieur.'):'Grade inconnu.';
+    if(field==='grade')return r<2?'Seuls les Administrateurs et Fondateurs modifient les grades.':GRADES.includes(value)?(r===3||r>tr||m.id===t.id?'':'Tu ne peux pas modifier un membre de rang égal ou supérieur.'):'Grade inconnu.';
     if(field==='statut'){
       if(r<2)return'Seuls les Administrateurs et Fondateurs changent les statuts.';
       if(!STATUTS.includes(value))return'Statut inconnu.';
