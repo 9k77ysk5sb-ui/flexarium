@@ -29,7 +29,7 @@ function readState (root) {
 // Version des mods réellement utilisée : celle téléchargée si elle est plus récente que celle fournie avec le launcher.
 function active (root, bundledDir, bundledVersion) {
   const st = readState(root)
-  if (st && cmpVersion(st.modpack, bundledVersion) > 0 && fs.existsSync(cacheDir(root))) {
+  if (st && Array.isArray(st.mods) && cmpVersion(st.modpack, bundledVersion) > 0 && fs.existsSync(cacheDir(root))) {
     return { dir: cacheDir(root), version: st.modpack, files: st.mods.map(m => m.file) }
   }
   return { dir: bundledDir, version: bundledVersion, files: null }
@@ -65,7 +65,10 @@ async function apply ({ root, manifest, progress }) {
   await fsp.mkdir(tmp, { recursive: true })
   const mods = manifest.mods || []
   // Un nom de fichier du manifeste ne doit jamais sortir du dossier des mods.
-  for (const mod of mods) if (typeof mod.file !== 'string' || !/^[\w.+-]+\.jar$/.test(mod.file) || mod.file.startsWith('.')) throw new Error('Manifeste invalide (nom de mod refusé).')
+  for (const mod of mods) {
+    if (typeof mod.file !== 'string' || !/^[\w.+-]+\.jar$/.test(mod.file) || mod.file.startsWith('.')) throw new Error('Manifeste invalide (nom de mod refusé).')
+    if (!/^[0-9a-f]{40}$/.test(String(mod.sha1)) || !/^https:\/\//.test(String(mod.url))) throw new Error(`Manifeste invalide (${mod.file} sans empreinte ou adresse non sécurisée).`)
+  }
   let i = 0
   for (const mod of mods) {
     progress('Mise à jour des mods', i, mods.length)
@@ -77,7 +80,7 @@ async function apply ({ root, manifest, progress }) {
       const r = await fetch(mod.url)
       if (!r.ok) throw new Error(`Téléchargement de ${mod.file} impossible (HTTP ${r.status})`)
       buf = Buffer.from(await r.arrayBuffer())
-      if (mod.sha1 && sha1Buf(buf) !== mod.sha1) throw new Error(`${mod.file} est corrompu, réessaie.`)
+      if (sha1Buf(buf) !== mod.sha1) throw new Error(`${mod.file} est corrompu, réessaie.`)
     }
     await fsp.writeFile(path.join(tmp, mod.file), buf)
     i++

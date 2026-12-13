@@ -57,7 +57,7 @@ const api={
     return{ok:true};
   },
   async logout(){if(fb)await fb.auth.signOut(fb.A)},
-  async forgot(mail){if(!fb)return'Les comptes ne sont pas encore ouverts.';try{await fb.auth.sendPasswordResetEmail(fb.A,mail.trim());return''}catch(e){return e.code==='auth/invalid-email'?'Adresse e-mail invalide.':''}},
+  async forgot(mail){if(!fb)return'Les comptes ne sont pas encore ouverts.';try{await fb.auth.sendPasswordResetEmail(fb.A,mail.trim());return''}catch(e){return e.code==='auth/invalid-email'?'Adresse e-mail invalide.':e.code==='auth/network-request-failed'?'Pas de connexion internet.':e.code==='auth/too-many-requests'?'Trop d\'essais. Réessaie dans quelques minutes.':''}},
   async reauth(pw){const {auth,A}=fb,u=A.currentUser;if(!u)return'Tu n\'es plus connecté.';try{await auth.reauthenticateWithCredential(u,auth.EmailAuthProvider.credential(u.email,pw));return''}catch(e){return e.code==='auth/too-many-requests'?'Trop d\'essais. Réessaie dans quelques minutes.':'Mot de passe actuel incorrect.'}},
   /* Suppression programmée : le compte est effacé définitivement 30 jours plus tard par la tâche automatique. */
   async deleteSelf(pw){

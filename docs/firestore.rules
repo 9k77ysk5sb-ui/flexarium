@@ -31,6 +31,8 @@ service cloud.firestore {
       // Le joueur lui-même : programmer ou annuler la suppression (30 jours), mettre à jour son e-mail vérifié.
       allow update: if signedIn() && request.auth.uid == uid
         && changed().hasOnly(['deleteAt','mail'])
+        // Le Fondateur principal ne peut pas programmer la suppression de son compte.
+        && !(resource.data.nameLower == 'imracc00n' && changed().hasAny(['deleteAt']) && d().deleteAt != null)
         && (!changed().hasAny(['mail']) || d().mail == request.auth.token.email)
         && (!changed().hasAny(['deleteAt']) || d().deleteAt == null
             || (d().deleteAt is timestamp

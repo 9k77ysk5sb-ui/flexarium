@@ -1,5 +1,7 @@
 // Flexarium : cinématique de changement de menu (rideau orange et bleu nuit, logo, nom, destination)
 (function(){
+  // Anti-clickjacking : le site refuse d'être affiché dans le cadre d'un autre site.
+  if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.self.location.href } catch (e) {} return }
   var calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var html = document.documentElement, KEY = 'flx-cine';
   var NOMS = {'index.html':'Accueil','':'Accueil','connexion.html':'Mon compte','staff.html':'Espace staff'};

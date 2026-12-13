@@ -41,13 +41,16 @@ async function isValid (file, sha1, size) {
   } catch { return false }
 }
 
-async function download (url, file, tries = 3) {
+async function download (url, file, tries = 3, sha1 = null) {
+  if (!/^https:\/\//.test(url)) throw new Error(`Adresse non sécurisée refusée : ${url}`)
   await fsp.mkdir(path.dirname(file), { recursive: true })
   for (let i = 1; ; i++) {
     try {
       const r = await fetch(url)
       if (!r.ok) throw new Error(`HTTP ${r.status} sur ${url}`)
       const buf = Buffer.from(await r.arrayBuffer())
+      // Le fichier reçu doit avoir l'empreinte attendue, sinon on ne l'installe pas.
+      if (sha1 && crypto.createHash('sha1').update(buf).digest('hex') !== sha1) throw new Error(`Fichier corrompu : ${path.basename(file)}`)
       await fsp.writeFile(file + '.part', buf)
       await fsp.rename(file + '.part', file)
       return
@@ -67,7 +70,7 @@ async function downloadAll (items, label, progress, parallel = 16) {
   async function worker () {
     while (queue.length) {
       const it = queue.shift()
-      if (!(await isValid(it.file, it.sha1, it.size))) await download(it.url, it.file)
+      if (!(await isValid(it.file, it.sha1, it.size))) await download(it.url, it.file, 3, it.sha1)
       done++
       if (done % 8 === 0 || done === total) progress(label, done, total)
     }
@@ -93,8 +96,16 @@ function ruleAllows (rules, features = {}) {
   return allowed
 }
 
+// Chemin venant d'un JSON distant : il doit rester dans son dossier.
+function inside (root, rel) {
+  const full = path.resolve(root, rel)
+  if (!full.startsWith(path.resolve(root) + path.sep)) throw new Error(`Chemin refusé : ${rel}`)
+  return full
+}
+
 // "group:artifact:version[:classifier]" -> chemin maven
 function mavenPath (name) {
+  if (!/^[\w.+-]+(:[\w.+-]+){2,3}$/.test(String(name)) || name.includes('..')) throw new Error(`Bibliothèque invalide : ${name}`)
   const [group, artifact, version, classifier] = name.split(':')
   const file = `${artifact}-${version}${classifier ? '-' + classifier : ''}.jar`
   return path.join(...group.split('.'), artifact, version, file)
@@ -120,7 +131,7 @@ async function ensureJava (root, component, progress) {
   const items = []
   const execs = []
   for (const [rel, f] of Object.entries(man.files)) {
-    const target = path.join(dir, rel)
+    const target = inside(dir, rel)
     if (f.type === 'directory') { await fsp.mkdir(target, { recursive: true }); continue }
     if (f.type === 'file') {
       items.push({ url: f.downloads.raw.url, file: target, sha1: f.downloads.raw.sha1, size: f.downloads.raw.size })
@@ -143,7 +154,7 @@ async function loadVersions (root, cfg, progress) {
     const manifest = await getJson(MANIFEST)
     const ref = manifest.versions.find(v => v.id === cfg.minecraft)
     if (!ref) throw new Error(`Version ${cfg.minecraft} introuvable chez Mojang`)
-    if (!(await isValid(vanillaJsonPath, ref.sha1))) await download(ref.url, vanillaJsonPath)
+    if (!(await isValid(vanillaJsonPath, ref.sha1))) await download(ref.url, vanillaJsonPath, 3, ref.sha1)
   } catch (e) {
     if (!fs.existsSync(vanillaJsonPath)) throw e // hors ligne et rien en cache
   }
@@ -166,8 +177,8 @@ function collectLibraries (root, vanilla, fabric) {
   for (const lib of fabric.libraries || []) {
     const rel = mavenPath(lib.name)
     const base = (lib.url || 'https://maven.fabricmc.net/').replace(/\/?$/, '/')
-    byKey.set(libKey(lib.name), path.join(libDir, rel))
-    items.push({ url: base + rel.split(path.sep).join('/'), file: path.join(libDir, rel), sha1: lib.sha1, size: lib.size })
+    byKey.set(libKey(lib.name), inside(libDir, rel))
+    items.push({ url: base + rel.split(path.sep).join('/'), file: inside(libDir, rel), sha1: lib.sha1, size: lib.size })
   }
   for (const lib of vanilla.libraries || []) {
     if (!ruleAllows(lib.rules)) continue
@@ -175,7 +186,7 @@ function collectLibraries (root, vanilla, fabric) {
     if (byKey.has(key)) continue
     const a = lib.downloads && lib.downloads.artifact
     if (!a) continue
-    const file = path.join(libDir, a.path || mavenPath(lib.name))
+    const file = inside(libDir, a.path || mavenPath(lib.name))
     byKey.set(key, file)
     items.push({ url: a.url, file, sha1: a.sha1, size: a.size })
   }
@@ -185,7 +196,7 @@ function collectLibraries (root, vanilla, fabric) {
 async function ensureAssets (root, vanilla, progress) {
   const idx = vanilla.assetIndex
   const idxFile = path.join(root, 'assets', 'indexes', idx.id + '.json')
-  if (!(await isValid(idxFile, idx.sha1))) await download(idx.url, idxFile)
+  if (!(await isValid(idxFile, idx.sha1))) await download(idx.url, idxFile, 3, idx.sha1)
   const index = JSON.parse(await fsp.readFile(idxFile, 'utf8'))
   const items = []
   const seen = new Set()

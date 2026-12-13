@@ -37,7 +37,12 @@ const modsDir = () => app.isPackaged ? path.join(process.resourcesPath, 'mods') 
 function readSettings () {
   const totalMb = Math.floor(os.totalmem() / 1048576)
   const def = { ramMb: Math.max(2048, Math.min(6144, Math.floor(totalMb / 2 / 512) * 512)) }
-  try { return { ...def, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) } } catch { return def }
+  try {
+    const s = { ...def, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }
+    const ram = Math.floor(Number(s.ramMb))
+    s.ramMb = Number.isFinite(ram) ? Math.max(1024, Math.min(ram, totalMb)) : def.ramMb
+    return s
+  } catch { return def }
 }
 function writeSettings (s) {
   fs.mkdirSync(dataDir(), { recursive: true })
@@ -96,6 +101,7 @@ async function restoreSession () {
     const auth = new Auth('select_account')
     const xbox = await auth.refresh(saved)
     const mc = await xbox.getMinecraft()
+    if (!mc.profile) return null
     session = { xbox, mc }
     saveToken(xbox.save())
     return publicAccount()
@@ -189,7 +195,8 @@ ipcMain.handle('update:openLauncher', async () => {
     delete process.env.FLEXARIUM_LOADED
     app.relaunch(); app.exit(0); return { ok: true }
   }
-  if (lastCheck && lastCheck.launcherUpdate && lastCheck.launcherUpdate.url) shell.openExternal(lastCheck.launcherUpdate.url)
+  const pageUrl = lastCheck && lastCheck.launcherUpdate && String(lastCheck.launcherUpdate.url || '')
+  if (/^https:\/\//.test(pageUrl)) shell.openExternal(pageUrl)
   return { ok: false }
 })
 

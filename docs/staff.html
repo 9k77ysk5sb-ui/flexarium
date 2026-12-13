@@ -88,7 +88,7 @@ td select:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:600px){thead{display:none}table,tbody,tr,td{display:block}tr{padding:12px 14px;border-bottom:1px solid var(--line)}td{border:0;padding:5px 0}td[data-l]::before{content:attr(data-l);display:block;color:var(--soft);font-size:13px}}
 </style>
 <link rel="stylesheet" href="anim.css?v=7">
-<script src="anim.js?v=8"></script>
+<script src="anim.js?v=9"></script>
 </head>
 <body>
 <nav aria-label="Navigation">
@@ -147,7 +147,7 @@ td select:disabled{opacity:.55;cursor:not-allowed}
   </div>
 </div>
 
-<script type="module" src="auth.js?v=5"></script>
+<script type="module" src="auth.js?v=6"></script>
 <script>
 {
   const $=id=>document.getElementById(id);
@@ -189,10 +189,10 @@ td select:disabled{opacity:.55;cursor:not-allowed}
           <td data-l="Mot de passe">${A.canReset(me,x)?'<span class="mute">Chiffré</span>':`<button type="button" class="btn sm" data-reset="${id}">Réinitialiser</button>`}</td>
         </tr>`}).join('');
     };
-    const load=async()=>{const me=A.current();if(!me||!me.staff){render();return}try{all=await A.list();loaded=true}catch(e){toast('Lecture des comptes refusée ('+(e.code||e.message)+').',true)}render()};
+    const load=async()=>{const me=A.current();if(!me||!me.staff){render();return}try{all=await A.list();loaded=true}catch(e){loaded=true;all=[];toast('Lecture des comptes refusée ('+(e.code||e.message)+').',true)}render()};
     $('rows').addEventListener('change',async e=>{
       const s=e.target.closest('select,input.num');if(!s)return;const x=all.find(a=>a.id===s.dataset.id);if(!x)return;
-      const isNum=s.matches('input');const val=isNum?Math.floor(Number(s.value)):s.value;if(isNum&&!(Number.isInteger(val)&&val>=0)){toast('Montant invalide.',true);render();return}
+      const isNum=s.matches('input');const val=isNum?(s.value.trim()===''?NaN:Math.floor(Number(s.value))):s.value;if(isNum&&!(Number.isInteger(val)&&val>=0)){toast('Montant invalide.',true);render();return}
       s.disabled=true;const why=await A.update(x,s.dataset.k,val);
       if(why)toast(why,true);else{x[s.dataset.k]=val;if(s.dataset.k==='statut')x.staff=A.rank(s.value)>0;toast(s.dataset.k==='statut'&&s.value==='Joueur'?`${x.name} n'est plus staff.`:(isNum?`${s.dataset.k==='argent'?'Argent':'Gemmes'} de ${x.name} : ${val.toLocaleString('fr-FR')}.`:`${x.name} est maintenant ${val}.`))}
       render();
