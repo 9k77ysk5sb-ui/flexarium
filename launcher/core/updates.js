@@ -64,6 +64,8 @@ async function apply ({ root, manifest, progress }) {
   await fsp.rm(tmp, { recursive: true, force: true })
   await fsp.mkdir(tmp, { recursive: true })
   const mods = manifest.mods || []
+  // Un nom de fichier du manifeste ne doit jamais sortir du dossier des mods.
+  for (const mod of mods) if (typeof mod.file !== 'string' || !/^[\w.+-]+\.jar$/.test(mod.file) || mod.file.startsWith('.')) throw new Error('Manifeste invalide (nom de mod refusé).')
   let i = 0
   for (const mod of mods) {
     progress('Mise à jour des mods', i, mods.length)

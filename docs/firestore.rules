@@ -70,7 +70,9 @@ service cloud.firestore {
 
     // Réservation des pseudos (garantit qu'un pseudo est unique). Ne contient que l'identifiant du compte.
     match /pseudos/{p} {
-      allow read: if true;
+      // On peut vérifier si un pseudo est pris (get), mais pas lister tous les pseudos et leurs identifiants.
+      allow get: if true;
+      allow list: if false;
       allow create: if signedIn()
         && d().keys().hasOnly(['uid'])
         && d().uid == request.auth.uid
