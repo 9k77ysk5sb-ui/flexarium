@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.13",
-  "notes": "Créatures mythiques : textures 4 fois plus détaillées, barre de vie au-dessus des monstres normaux, nouveaux effets d'attaque (zones d'alerte, ondes de choc, poses, préparation des ultimes).",
+  "modpack": "2026.12.06.14",
+  "notes": "Créatures mythiques : nouvelles animations (respiration, marche selon la créature, coups avec élan, morsure, souffle, frappe au sol, invocation, blessure, morts différentes), meutes qui encerclent, cris qui se répondent, textures plus profondes. Mode créatif : 5 onglets Minerais, Armure, Outils, Mobs, Blocs.",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.13/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.14/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.13/pluryte-1.0.0.jar",
-      "sha1": "a925631925f151ab36ae6967ffdbf80924648d0e",
-      "size": 18214313
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.14/pluryte-1.0.0.jar",
+      "sha1": "d9ab8722ffeeb17782f6997ec9eb1fa5b8e5854f",
+      "size": 18934920
     }
   ]
 }
