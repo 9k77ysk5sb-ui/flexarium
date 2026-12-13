@@ -81,6 +81,7 @@ input[type=color]{width:44px;height:36px;padding:0;border:1px solid #2e4170;bord
   <button id="bPng">Exporter une image (PNG)</button>
   <button id="bJson">Exporter / copier la carte (JSON)</button>
   <button id="bImp">Importer une carte (JSON)</button>
+  <button id="bGrow">Agrandir la carte (herbe sur les côtés)</button>
   <button id="bStory">Disposition de l'histoire (Mysthral)</button>
   <button id="bBlank">Nouvelle carte vierge</button>
  </div></div>
@@ -657,7 +658,7 @@ mini.addEventListener('pointerdown',e=>{miniJump(e);mini.setPointerCapture(e.poi
 /* ---------- annuler ---------- */
 let undo=[],redo=[];
 const snap=()=>({W,H,ter:ter.slice(),dis:dis.slice(),objs:objs.map(o=>({...o})),districts:JSON.parse(JSON.stringify(districts)),meta:{...meta}});
-function restore(S){if(S.W!=W||S.H!=H){alloc(S.W,S.H);makeCanvases()}ter.set(S.ter);dis.set(S.dis);objs=S.objs;districts=S.districts;meta=S.meta;selObj=null;rebuildOcc();refreshDCol();redrawGround();redrawOver();labelsDirty=true;miniDirty=true;panel();req();changed()}
+function restore(S){if(S.W!=W||S.H!=H){alloc(S.W,S.H);makeCanvases();miniSize()}ter.set(S.ter);dis.set(S.dis);objs=S.objs;districts=S.districts;meta=S.meta;selObj=null;rebuildOcc();refreshDCol();redrawGround();redrawOver();labelsDirty=true;miniDirty=true;panel();req();changed()}
 function pushUndo(){undo.push(snap());if(undo.length>40)undo.shift();redo=[];updBtns()}
 function doUndo(){if(!undo.length)return;redo.push(snap());restore(undo.pop());updBtns()}
 function doRedo(){if(!redo.length)return;undo.push(snap());restore(redo.pop());updBtns()}
@@ -852,13 +853,21 @@ document.querySelectorAll('.menu>button').forEach(b=>b.onclick=e=>{const m=b.par
 addEventListener('pointerdown',e=>{if(!e.target.closest('.menu'))document.querySelectorAll('.menu').forEach(x=>x.classList.remove('open'))});
 $('#vDis').onchange=e=>{view.dis=e.target.checked;req()};$('#vLab').onchange=e=>{view.lab=e.target.checked;req()};$('#vNam').onchange=e=>{view.nam=e.target.checked;req()};$('#vGrid').onchange=e=>{view.grid=e.target.checked;req()};
 $('#bFit').onclick=fit;$('#bUndo').onclick=doUndo;$('#bRedo').onclick=doRedo;$('#bSave').onclick=saveForGood;
-$('#bStory').onclick=()=>ask('Remplacer la carte actuelle par la disposition de l\'histoire (Mysthral et ses environs) ? Tu peux annuler ensuite.','Remplacer',()=>{pushUndo();storyMap();makeCanvases();rebuildOcc();redrawGround();redrawOver();selObj=null;selD=0;activeD=0;panel();focus(100,78,.75);changed()});
+$('#bStory').onclick=()=>ask('Remplacer la carte actuelle par la disposition de l\'histoire (Mysthral et ses environs) ? Tu peux annuler ensuite.','Remplacer',()=>{pushUndo();storyMap();makeCanvases();miniSize();rebuildOcc();redrawGround();redrawOver();selObj=null;selD=0;activeD=0;panel();focus(100,78,.75);changed()});
 $('#bBlank').onclick=()=>ask('Commencer une carte vierge ? Tu peux annuler ensuite.','Carte vierge',()=>{pushUndo();alloc(W,H);blankMap();makeCanvases();redrawGround();redrawOver();selObj=null;selD=0;activeD=0;panel();fit();changed()});
+$('#bGrow').onclick=()=>modal(`<h2 style="font-family:Anton;color:var(--or);margin:0 0 8px">Agrandir la carte</h2><p class="hint">Ajoute de l'herbe sur les côtés (en cases). Tout ce qui existe reste en place. Taille actuelle : ${W} × ${H} cases, maximum ${MAXW} × ${MAXH}.</p>
+ <div class="row"><label>Nord<input type="text" inputmode="numeric" id="gN" value="0"></label><label>Sud<input type="text" inputmode="numeric" id="gS" value="0"></label></div>
+ <div class="row"><label>Ouest<input type="text" inputmode="numeric" id="gW" value="0"></label><label>Est<input type="text" inputmode="numeric" id="gE" value="0"></label></div>
+ <div class="row"><button id="g25">+25 partout</button><button id="g50">+50 à l'ouest et à l'est</button></div>
+ <div class="row"><button class="main" id="gOk">Agrandir</button><button id="gX">Fermer</button></div>`,()=>{const set=(n,s,w,e)=>{$('#gN').value=n;$('#gS').value=s;$('#gW').value=w;$('#gE').value=e};$('#g25').onclick=()=>set(25,25,25,25);$('#g50').onclick=()=>set(0,0,50,50);$('#gX').onclick=closeModal;$('#gOk').onclick=()=>{const v=id=>Math.max(0,parseInt($(id).value,10)||0);let n=v('#gN'),s2=v('#gS'),w=v('#gW'),e2=v('#gE');if(!(n+s2+w+e2)){toast('Indique combien de cases ajouter.');return}if(W+w+e2>MAXW||H+n+s2>MAXH){toast(`Trop grand : maximum ${MAXW} × ${MAXH} cases.`);return}pushUndo();grow(n,s2,w,e2);closeModal();toast(`Carte agrandie : ${W} × ${H} cases.`)}});
+const MAXW=400,MAXH=300;
+function grow(n,s2,w,e2){const oW=W,oH=H,oT=ter,oD=dis;alloc(oW+w+e2,oH+n+s2);ter.fill(TI.herbe);for(let y=0;y<oH;y++){ter.set(oT.subarray(y*oW,(y+1)*oW),(y+n)*W+w);dis.set(oD.subarray(y*oW,(y+1)*oW),(y+n)*W+w)}for(const o of objs){o.x+=w;o.y+=n}makeCanvases();rebuildOcc();redrawGround();redrawOver();miniSize();ox-=w*T*s;oy-=n*V*s;labelsDirty=true;selObj=null;panel();req();changed()}
+function miniSize(){mini.style.height=Math.round(200*H/W)+'px'}
 $('#bPng').onclick=async()=>{toast('Création de l\'image…');const c=document.createElement('canvas');c.width=W*T;c.height=H*V;render({ctx:c.getContext('2d'),w:c.width,h:c.height});c.toBlob(async b=>{if(!(await offerFile('carte-flexarium.png',b,'image/png')))toast('Téléchargement impossible ici.')},'image/png')};
 $('#bJson').onclick=()=>{const txt=JSON.stringify(serialize());modal(`<h2 style="font-family:Anton;color:var(--or);margin:0 0 8px">Exporter la carte</h2><p class="hint">Ce texte contient toute la carte. Garde-le dans un fichier .json pour la recharger plus tard.</p><textarea readonly id="jt"></textarea><div class="row"><button class="main" id="jc">Copier</button><button id="jd">Télécharger le fichier</button><button id="jx">Fermer</button></div>`,()=>{$('#jt').value=txt;$('#jc').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Copié.')}catch(e){$('#jt').select();toast('Sélectionné : fais Ctrl+C.')}};$('#jd').onclick=()=>offerFile('carte-flexarium.json',new Blob([txt],{type:'application/json'}),'application/json');$('#jx').onclick=closeModal})};
 $('#bImp').onclick=()=>modal(`<h2 style="font-family:Anton;color:var(--or);margin:0 0 8px">Importer une carte</h2><p class="hint">Choisis un fichier .json exporté, ou colle son texte.</p><div class="row"><button id="if">Choisir un fichier</button></div><textarea id="it" placeholder="…ou colle le texte ici"></textarea><div class="row"><button class="main" id="ig">Charger</button><button id="ix">Fermer</button></div>`,()=>{$('#if').onclick=()=>$('#fImp').click();$('#ix').onclick=closeModal;$('#ig').onclick=()=>importText($('#it').value)});
 $('#fImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f);e.target.value=''};
-function importText(t){try{const D=JSON.parse(t);pushUndo();load(D);closeModal();selObj=null;activeD=0;selD=0;panel();fit();changed();toast('Carte chargée.')}catch(e){toast('Ce texte n\'est pas une carte Flexarium valide.')}}
+function importText(t){try{const D=JSON.parse(t);pushUndo();load(D);miniSize();closeModal();selObj=null;activeD=0;selD=0;panel();fit();changed();toast('Carte chargée.')}catch(e){toast('Ce texte n\'est pas une carte Flexarium valide.')}}
 addEventListener('beforeunload',()=>{try{localStorage.setItem(LSK,JSON.stringify(serialize()))}catch(e){}});
 
 /* ---------- démarrage ---------- */
@@ -868,8 +877,8 @@ function boot(){
  if(L&&(!D||L.savedAt>D.savedAt))D=L;
  if(D){try{load(D)}catch(e){D=null}}
  if(!D){storyMap();makeCanvases();rebuildOcc();redrawGround();redrawOver()}
- tools();panel();updBtns();resize();
- const r=cv.getBoundingClientRect();if(r.width<700)fit();else focus(100,80,Math.max(.55,Math.min(r.width/(W*T)*2.1,1)));
+ tools();panel();updBtns();resize();miniSize();
+ const r=cv.getBoundingClientRect();if(r.width<700)fit();else focus(W/2,H*.53,Math.max(.55,Math.min(r.width/(W*T)*2.1,1)));
  new ResizeObserver(resize).observe(cv);
  if(document.fonts)document.fonts.ready.then(req);
 }
