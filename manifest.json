@@ -1,6 +1,6 @@
 {
   "modpack": "2026.12.06.17",
-  "notes": "8 nouvelles armes avec chacune son effet : épée courte, dague, épée longue, rapière, masse d'armes, hallebarde, katana et faux.",
+  "notes": "47 nouvelles armes : épée longue, épée courte, dague, hallebarde et masse d'armes dans tous les minerais, katana et faux dès la Kyanite, fléau d'armes et trident de guerre dès le Flexarium. Chaque type a son effet, et les armes rares sont animées.",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -20,8 +20,8 @@
     {
       "file": "pluryte-1.0.0.jar",
       "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.17/pluryte-1.0.0.jar",
-      "sha1": "2e877cc53c79d64f44f9b571d1bbaf89dca60dd2",
-      "size": 22716248
+      "sha1": "1310aef359b70577c2d1db26e5f73ded5ac28c77",
+      "size": 23020430
     }
   ]
 }
