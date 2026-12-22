@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.16",
-  "notes": "Dragon ancestral entièrement refait, deux fois plus détaillé : dents et crocs en relief, cornes courbes, collerettes qui s'ouvrent quand il menace, cou en S, plaques de braise sur la gorge et le poitrail, vraies écailles, griffes, queue à dards, grandes ailes à doigts qui se replient le long du corps. Le SURBOSS garde ses veines de lave.",
+  "modpack": "2026.12.06.17",
+  "notes": "8 nouvelles armes avec chacune son effet : épée courte, dague, épée longue, rapière, masse d'armes, hallebarde, katana et faux.",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.16/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.17/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.16/pluryte-1.0.0.jar",
-      "sha1": "39630dd9d1000359c68b8ca0cdf49b0e6363827b",
-      "size": 22688633
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.17/pluryte-1.0.0.jar",
+      "sha1": "2e877cc53c79d64f44f9b571d1bbaf89dca60dd2",
+      "size": 22716248
     }
   ]
 }
