@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.23",
-  "notes": "Armes en vrai volume dans la main : canons ronds, crosses en bois, lames biseautées, pour les 138 armes.",
+  "modpack": "2026.12.06.24",
+  "notes": "Hitbox des mobs refaites : elles suivent le corps (tête, cou, corps, bras, queue) au lieu d'une seule grosse boîte.",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.23/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.24/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.23/pluryte-1.0.0.jar",
-      "sha1": "8efb86a4cab27b45761957604e81f49c5ae9c0ab",
-      "size": 27621053
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.24/pluryte-1.0.0.jar",
+      "sha1": "82fcf6736eb7dc8c68fa101d249d7210f28c5ee5",
+      "size": 27641679
     }
   ]
 }
