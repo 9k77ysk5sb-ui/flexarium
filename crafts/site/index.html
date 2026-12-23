@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atelier de crafts Flexarium</title>
+<meta name="claude:search" content="Éditeur de recettes Minecraft pour le mod Flexarium. On choisit un objet, on le pose dans une grille d'établi 3x3 ou un four, on choisit le résultat et on enregistre le craft. Liste des crafts à mettre en jeu et de ceux déjà en jeu. Fond bleu nuit, établi orange. Autres noms : crafting recipe maker, créateur de crafts.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--nuit:#0a1128;--bleu:#14214a;--bleu2:#1f3360;--trait:#30477f;--encre:#f3f5fc;--doux:#b4c0e0;--orange:#ff7a1a;--jaune:#ffb224;--rouge:#d6211b;--brun:#3a1204}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--nuit);color:var(--encre);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+h1,h2{font:400 30px/1.05 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em}
+h2{font-size:22px}
+p{margin:0}
+[hidden]{display:none!important}
+.ic{display:block;width:48px;height:48px;background:url(icones.webp) no-repeat;flex:none;position:relative}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px 350px;height:100dvh;min-height:640px}
+.pan{display:flex;flex-direction:column;padding:16px;gap:12px;overflow:hidden}
+.pan.liste{background:var(--bleu)}
+.haut{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.champ{background:var(--bleu);border:2px solid var(--trait);border-radius:10px;min-height:44px;padding:0 12px;font-size:16px;width:100%}
+.liste .champ{background:var(--nuit)}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats button{min-height:36px;padding:0 11px;border-radius:9px;background:var(--bleu2);font-weight:600;font-size:15px}
+.cats button[aria-pressed=true]{background:var(--jaune);color:var(--nuit)}
+.sac{overflow-y:auto;flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:4px;align-content:start;padding:3px}
+.sac button{height:58px;display:grid;place-items:center;border-radius:8px;background:var(--bleu);position:relative}
+.sac button:hover{background:var(--trait)}
+.sac button.main{background:var(--jaune)}
+.sac button.fait::after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:#54e08a;box-shadow:0 0 0 2px var(--nuit)}
+.vide{grid-column:1/-1;padding:24px 8px;color:var(--doux)}
+.pied{font-size:14px;color:var(--doux);min-height:20px}
+/* établi */
+.pan.etabli{background:var(--orange);color:var(--brun);overflow-y:auto;gap:14px}
+.etabli h1{color:var(--brun)}
+.types{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.types button{grid-column:span 2;min-height:44px;border-radius:9px;background:#ffb07066;font-weight:700;font-size:15px;line-height:1.1}
+.types button:nth-child(-n+2){grid-column:span 3}
+.types button[aria-pressed=true]{background:var(--nuit);color:#fff}
+.table{background:var(--nuit);border-radius:16px;padding:16px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;justify-items:center;gap:8px;color:var(--encre)}
+.grille{display:grid;grid-template-columns:repeat(3,66px);gap:5px}
+.case{width:66px;height:66px;border-radius:8px;background:#26345f;box-shadow:inset 3px 3px 0 #0a1128aa,inset -2px -2px 0 #4a64a8;display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.case:hover{background:#34467c}
+.case.vise{outline:3px solid var(--jaune)}
+.case.res{width:78px;height:78px}
+.case.trou{visibility:hidden}
+.sort{display:grid;gap:8px;justify-items:center}
+.fl{width:34px;height:26px;background:var(--orange);clip-path:polygon(0 32%,55% 32%,55% 0,100% 50%,55% 100%,55% 68%,0 68%)}
+.nb{display:flex;align-items:center;background:var(--bleu2);border-radius:9px}
+.nb button{width:27px;height:44px;font-weight:700;font-size:20px}
+.nb input{width:32px;text-align:center;border:0;background:none;font-weight:700;font-size:17px;height:44px;-moz-appearance:textfield;appearance:textfield;padding:0}
+.nb input::-webkit-inner-spin-button{display:none}
+.info{font-weight:600;min-height:24px}
+.alerte{background:var(--rouge);color:#fff;border-radius:10px;padding:10px 12px;font-weight:600}
+.etabli .champ{background:#fff3e4;border-color:#b8480a;color:var(--brun)}
+.etabli .champ::placeholder{color:#8a4a22}
+.etabli label{font-weight:700;font-size:15px;display:grid;gap:4px}
+.cuisson{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act{display:flex;flex-wrap:wrap;gap:8px}
+.b{min-height:44px;padding:0 15px;border-radius:10px;font-weight:700;background:var(--bleu2);color:#fff}
+.b.fort{background:var(--nuit);flex:1;font-size:18px;min-height:52px}
+.b.clair{background:#fff3e4;color:var(--brun)}
+.b.jaune{background:var(--jaune);color:var(--nuit)}
+.b.danger{background:var(--rouge)}
+.b:disabled{opacity:.5;cursor:default}
+/* liste */
+.onglets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.onglets button{min-height:44px;border-radius:9px;background:var(--bleu2);font-weight:700;font-size:15px}
+.onglets button[aria-pressed=true]{background:var(--orange);color:var(--brun)}
+.crafts{overflow-y:auto;flex:1;display:grid;gap:8px;align-content:start;padding:3px}
+.cr{background:var(--nuit);border-radius:12px;padding:10px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:left;width:100%}
+.cr.sel{box-shadow:0 0 0 3px var(--jaune)}
+.cr.non .mini,.cr.non .ic{opacity:.4}
+.cr b{display:block;line-height:1.2}.cr small{color:var(--doux);font-size:13.5px;display:block;overflow-wrap:anywhere}
+.cr .x{width:44px;height:44px;border-radius:9px;background:var(--bleu2);font-weight:700;font-size:20px;line-height:1}
+.cr>button.ouvre{display:contents;text-align:left}
+.mini{display:grid;grid-template-columns:repeat(3,20px);gap:2px}
+.mini i{width:20px;height:20px;background:#26345f;border-radius:3px;overflow:hidden}
+.mini .ic{zoom:.41666}
+.duo{display:flex;align-items:center;gap:8px}
+.suite{background:var(--bleu2);border-radius:12px;padding:12px;font-size:15px}
+.suite b{color:var(--jaune)}
+.suite .b{margin-top:8px;background:var(--nuit)}
+dialog{background:var(--bleu);color:var(--encre);border:0;border-radius:18px;padding:20px;width:min(620px,calc(100vw - 24px));max-height:90dvh;overflow:auto}
+dialog::backdrop{background:#050914cc}
+dialog>div{display:grid;gap:12px}
+.dec{display:grid;grid-template-columns:28px auto 48px 1fr;gap:12px;align-items:center;background:var(--nuit);border-radius:12px;padding:10px;cursor:pointer}
+.dec input{width:24px;height:24px;accent-color:var(--jaune)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:var(--nuit);border-radius:12px;padding:10px 14px;font-weight:600;display:flex;gap:12px;align-items:center;z-index:9;box-shadow:0 8px 30px #0009;max-width:calc(100vw - 24px)}
+.toast button{font-weight:700;color:#b3340a;min-height:36px;text-decoration:underline}
+@media(max-width:1180px){.app{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto auto;height:auto}.pan.sacs{height:100dvh;position:sticky;top:0;grid-row:1/3}.pan.liste{min-height:60dvh}.crafts{max-height:80dvh}.case{width:60px;height:60px}.grille{grid-template-columns:repeat(3,60px)}}
+@media(max-width:760px){.app{display:block}.pan{padding:14px 12px}.pan.sacs{height:auto;position:static}.sac{height:46dvh;flex:none}.types button{font-size:14px}.cats{flex-wrap:nowrap;overflow-x:auto}.cats button{flex:none;min-height:44px}
+.pan.etabli{display:contents}.etabli>*{margin:0}.app{display:flex;flex-direction:column}.app>*{order:5}.etabli>.haut{order:0;background:var(--orange);padding:14px 12px 8px}.etabli>.types{order:0;background:var(--orange);padding:4px 12px 12px}.etabli>.colle{order:1;position:sticky;top:0;z-index:3;background:var(--orange);padding:6px 12px 8px}.pan.sacs{order:2}.etabli>.fin{order:3;background:var(--orange);color:var(--brun);padding:14px 12px}
+.table{padding:10px}.case{width:56px;height:56px}.grille{grid-template-columns:repeat(3,56px);gap:4px}.case.res{width:64px;height:64px}}
+.colle,.fin{display:grid;gap:10px}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="pan sacs" aria-label="Objets">
+    <div class="haut"><h2>Objets</h2><p class="pied" id="compte"></p></div>
+    <input class="champ" id="cherche" type="search" placeholder="Chercher un objet : katana, bâton, diamant…" aria-label="Chercher un objet" autocomplete="off">
+    <div class="cats" id="cats"></div>
+    <div class="sac" id="sac"><p class="vide">Chargement des objets…</p></div>
+    <p class="pied" id="survol"></p>
+  </section>
+
+  <section class="pan etabli" aria-label="Établi">
+    <div class="haut"><h1>Atelier de crafts</h1><button class="b clair" id="neuf">Nouveau</button></div>
+    <div class="types" id="types"></div>
+    <div class="colle">
+      <div class="table">
+        <div class="grille" id="grille"></div>
+        <div class="fl"></div>
+        <div class="sort">
+          <button class="case res" id="res" data-i="9" aria-label="Résultat"></button>
+          <div class="nb"><button id="moins" aria-label="Un de moins">−</button><input id="nb" type="number" min="1" max="99" value="1" aria-label="Quantité obtenue"><button id="plus" aria-label="Un de plus">+</button></div>
+        </div>
+      </div>
+      <p class="info" id="info" aria-live="polite"></p>
+    </div>
+    <div class="fin">
+      <p class="alerte" id="alerte" hidden></p>
+      <div class="cuisson" id="cuisson" hidden>
+        <label>Cuisson (secondes)<input class="champ" id="sec" type="number" min="1" max="3600" step="0.5" value="10"></label>
+        <label>XP gagnée<input class="champ" id="xp" type="number" min="0" max="1000" step="0.1" value="0.7"></label>
+      </div>
+      <label>Note pour Claude (facultatif)<input class="champ" id="note" maxlength="300" placeholder="Ex. : provisoire, à revoir plus tard" autocomplete="off"></label>
+      <div class="act"><button class="b fort" id="garder">Enregistrer le craft</button></div>
+      <div class="act"><button class="b clair" id="decliner">Décliner aux autres minerais</button><button class="b clair" id="vider">Vider</button></div>
+    </div>
+  </section>
+
+  <section class="pan liste" aria-label="Crafts">
+    <div class="haut"><h2>Crafts</h2><p class="pied" id="etat">Connexion…</p></div>
+    <div class="onglets"><button id="o1" aria-pressed="true">À mettre en jeu</button><button id="o2" aria-pressed="false">Déjà en jeu</button></div>
+    <input class="champ" id="filtre" type="search" placeholder="Filtrer les crafts" aria-label="Filtrer les crafts" autocomplete="off">
+    <div class="crafts" id="crafts"></div>
+    <div class="suite" id="suite"><p>Quand ta liste est prête, écris <b>« mets les crafts en jeu »</b> dans le fil : Claude lit cette liste directement.</p><button class="b" id="copier">Copier la liste</button></div>
+  </section>
+</main>
+<dialog id="dlg"><div>
+  <h2>Décliner aux autres minerais</h2>
+  <p>Le même craft, avec le lingot et l'objet de chaque minerai. Décoche ceux que tu ne veux pas.</p>
+  <div id="decs" style="display:grid;gap:8px"></div>
+  <div class="act"><button class="b jaune" id="decok">Enregistrer</button><button class="b" id="decnon">Annuler</button></div>
+</div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const $ = i => document.getElementById(i), COLS = 40;
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const plat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe');
+const TYPES = {etabli: 'Établi', libre: 'Établi, sans forme', four: 'Four', four_metaux: 'Four des métaux', forge_pluryte: 'Forge à Pluryte'};
+const CATS = [['afaire', 'Sans craft'], ['tout', 'Tout'], ['matieres', 'Lingots et gemmes'], ['melee', 'Armes de mêlée'], ['distance', 'Armes à distance'], ['munitions', 'Munitions'], ['outils', 'Outils'], ['armures', 'Armures'], ['machines', 'Machines et coffres'], ['blocs', 'Blocs'], ['minerais', 'Minerais'], ['divers', 'Pommes et divers'], ['trophees', 'Butin des créatures'], ['oeufs', "Œufs d'apparition"], ['minecraft', 'Minecraft'], ['groupes', 'Au choix']];
+const HORS = new Set(['minerais', 'trophees', 'oeufs']);          // pas comptés dans « Sans craft »
+const MINERAIS = {pluryte: 'Pluryte', rhodonite: 'Rhodonite', azurite: 'Azurite', kyanite: 'Kyanite', orynite: 'Orynite', flexarium: 'Flexarium', onirium: 'Onirium'};
+const CLASSE = {pluryte: 1, rhodonite: 1, azurite: 2, kyanite: 2, orynite: 3, flexarium: 3, onirium: 3};
+const BASE = {pluryte: 'pluryte', rhodonite: 'rhodonite', azurite: 'azurite_lingot', kyanite: 'kyanite_lingot', orynite: 'orynite_lingot', flexarium: 'flexarium_ore', onirium: 'onirium'};
+const vierge = () => ({id: null, f: null, t: 'etabli', g: Array(9).fill(null), r: null, q: 1, s: 10, xp: .7, note: ''});
+
+let objets = [], O = new Map, jeu = [], vanilla = [], docs = new Map, db = null, pret = false;
+let ed = vierge(), main = null, vise = null, cat = 'afaire', onglet = 1, montre = 300, peint = null;
+
+/* ---------- objets ---------- */
+const icone = id => { let o = O.get(id), n = o?.i; if (o?.m) n = O.get(o.m[0])?.i; return n == null ? '<span class="ic" style="background:#d6211b"></span>' : `<span class="ic" style="background-position:-${n % COLS * 48}px -${Math.floor(n / COLS) * 48}px"></span>`; };
+const nom = id => O.get(id)?.n ?? id;
+const mini = c => `<span class="mini" aria-hidden="true">${c.g.map(x => `<i>${x ? icone(x) : ''}</i>`).join('')}</span>`;
+const membres = x => !x ? [] : Array.isArray(x) ? x : O.get(x)?.m ?? (x[0] === '#' ? [] : [x]);
+
+/* familles : même objet dans chaque minerai */
+const famille = {}, place = new Map;
+const SPECIAL = {bloc_pluryte: ['bloc', 'pluryte'], rhodnite_pioche: ['pioche', 'rhodonite'], plurtye_pomme: ['pomme', 'pluryte'], rhodonite_pomme: ['pomme', 'rhodonite'], minerai_pluryte: ['minerai', 'pluryte'], onirium_hache_arme: null, onirium_brut: null, onirium_poudre: null, flexarium_table: null, pluryte_forge: null};
+function rangerFamilles() {
+  for (const m in BASE) SPECIAL[BASE[m]] = ['lingot', m];
+  for (const o of objets) {
+    if (!o.id.startsWith('pluryte:')) continue;
+    const s = o.id.slice(8); let r = SPECIAL[s];
+    if (r === undefined) { const m = Object.keys(MINERAIS).find(m => s.split('_').includes(m)); r = m && [s.replace(m, '*').replace('armure_armor', 'armor').replace(/^\*_/, '').replace('apple', 'pomme'), m]; }
+    if (!r) continue;
+    (famille[r[0]] ??= {})[r[1]] = o.id; place.set(o.id, r);
+  }
+}
+const transpose = (id, de, vers) => {
+  const p = place.get(id); if (p && p[1] === de) return famille[p[0]][vers] ?? null;
+  const c = /^(pluryte:(?:balle|bille|boulet|fleche|flechette)\w*_)([123])$/.exec(id ?? ''); if (c && +c[2] === CLASSE[de]) return c[1] + CLASSE[vers];
+  return id;
+};
+
+/* ---------- crafts ---------- */
+const mienne = () => [...docs.values()].sort((a, b) => (b.maj || 0) - (a.maj || 0));
+const parFichier = f => [...docs.values()].find(d => d.f === f);
+const actifs = () => [...jeu.filter(c => !parFichier(c.f)), ...[...docs.values()].filter(d => !d.sup)];
+const cuit = t => t !== 'etabli' && t !== 'libre';
+function forme(g) {
+  const p = g.map((x, i) => x ? i : -1).filter(i => i >= 0); if (!p.length) return null;
+  const xs = p.map(i => i % 3), ys = p.map(i => i / 3 | 0), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), c = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) c.push(g[y * 3 + x]);
+  return {w: x1 - x0 + 1, h: y1 - y0 + 1, c};
+}
+const commun = (a, b) => { if (!a || !b) return !a && !b; const s = membres(b); return membres(a).some(x => s.includes(x)); };
+function pareil(a, b) {
+  if (cuit(a.t) || cuit(b.t)) return a.t === b.t && !!a.g[4] && commun(a.g[4], b.g[4]);
+  if (a.t === 'etabli' && b.t === 'etabli') {
+    const A = forme(a.g), B = forme(b.g); if (!A || !B || A.w !== B.w || A.h !== B.h) return false;
+    return A.c.every((x, i) => commun(x, B.c[i])) || A.c.every((x, i) => commun(x, B.c[(i / A.w | 0) * A.w + A.w - 1 - i % A.w]));
+  }
+  const A = a.g.filter(Boolean), B = b.g.filter(Boolean); if (!A.length || A.length !== B.length) return false;
+  const pris = new Set, va = i => i === A.length || B.some((x, j) => !pris.has(j) && commun(A[i], x) && (pris.add(j), va(i + 1) || (pris.delete(j), false)));
+  return va(0);
+}
+const conflit = c => { const moi = x => (c.id && x.id === c.id) || (c.f && x.f === c.f && x.k !== 'vanilla'); return actifs().find(x => !moi(x) && pareil(c, x)) || vanilla.find(x => pareil(c, x)); };
+
+/* ---------- affichage ---------- */
+let faits = new Set;
+function calcFaits() { faits = new Set(actifs().map(c => c.r)); }
+const compte = o => o.id.startsWith('pluryte:') && !HORS.has(o.c) && o.id !== 'pluryte:adminkey';
+const aFaire = o => compte(o) && !faits.has(o.id);
+function filtres() {
+  const q = plat($('cherche').value.trim()).split(/\s+/).filter(Boolean);
+  let l = q.length && (cat === 'afaire' || cat === 'tout') ? objets : objets.filter(o => cat === 'tout' || (cat === 'afaire' ? aFaire(o) : o.c === cat));
+  if (!q.length) return l;
+  const t = q.join(' '), rang = o => { const n = plat(o.n); return n === t ? 0 : n.startsWith(t + ' ') ? 1 : 2; };
+  return l.filter(o => q.every(m => o.p.includes(m))).sort((a, b) => rang(a) - rang(b));
+}
+function voirSac() {
+  const l = filtres();
+  $('sac').innerHTML = l.slice(0, montre).map(o => `<button draggable="true" data-id="${o.id}" title="${esc(o.n)}" aria-label="${esc(o.n)}" class="${o.id === main ? 'main ' : ''}${faits.has(o.id) && o.id[0] === 'p' ? 'fait' : ''}">${icone(o.id)}</button>`).join('') || `<p class="vide">${cat === 'afaire' && !$('cherche').value ? 'Tous tes objets ont un craft.' : 'Aucun objet trouvé. Essaie un autre mot ou une autre catégorie.'}</p>`;
+}
+function voirCats() {
+  $('cats').innerHTML = CATS.map(([k, n]) => `<button data-c="${k}" aria-pressed="${k === cat}">${esc(n)}${k === 'afaire' && pret ? ' ' + objets.filter(aFaire).length : ''}</button>`).join('');
+  const t = objets.filter(compte); $('compte').textContent = t.length ? `${t.filter(o => faits.has(o.id)).length} objets sur ${t.length} ont un craft` : '';
+}
+function voirEtabli() {
+  $('types').innerHTML = Object.entries(TYPES).map(([k, n]) => `<button data-t="${k}" aria-pressed="${k === ed.t}">${n}</button>`).join('');
+  const four = cuit(ed.t);
+  $('grille').innerHTML = ed.g.map((x, i) => `<button class="case${four && i !== 4 ? ' trou' : ''}${vise === i ? ' vise' : ''}" data-i="${i}" aria-label="Case ${i + 1}${x ? ' : ' + esc(nom(x)) : ', vide'}" title="${x ? esc(nom(x)) : ''}">${x ? icone(x) : ''}</button>`).join('');
+  $('res').innerHTML = ed.r ? icone(ed.r) : ''; $('res').classList.toggle('vise', vise === 9); $('res').title = ed.r ? nom(ed.r) : ''; $('res').setAttribute('aria-label', 'Résultat' + (ed.r ? ' : ' + nom(ed.r) : ', vide'));
+  $('cuisson').hidden = !four;
+  if (document.activeElement !== $('nb')) $('nb').value = ed.q;
+  for (const [i, k] of [['sec', 's'], ['xp', 'xp'], ['note', 'note']]) if (document.activeElement !== $(i)) $(i).value = ed[k];
+  $('info').textContent = main ? `En main : ${nom(main)}. Touche les cases où le poser.` : vise != null ? 'Choisis maintenant un objet dans la liste.' : ed.r ? `${ed.q} × ${nom(ed.r)}` : 'Choisis un objet, puis touche une case.';
+  const c = pret && ed.g.some(Boolean) ? conflit(ed) : null; $('alerte').hidden = !c;
+  if (c) $('alerte').textContent = c.r === ed.r ? `Ce craft existe déjà pour ${nom(c.r)}${c.k === 'vanilla' ? ' dans Minecraft' : ''}.` : `Même disposition que le craft de ${nom(c.r)}${c.k === 'vanilla' ? ' (Minecraft)' : ''} : un seul des deux marchera en jeu.`;
+  $('garder').textContent = ed.id || ed.f ? 'Enregistrer la modification' : 'Enregistrer le craft';
+  $('garder').disabled = !pret; $('decliner').disabled = !pret || !declinaisons().length;
+  brouillon();
+}
+function voirCrafts() {
+  const q = plat($('filtre').value.trim()), m = mienne(), j = jeu.filter(c => !parFichier(c.f));
+  $('o1').textContent = `À mettre en jeu (${m.length})`; $('o2').textContent = `Déjà en jeu (${j.length})`;
+  $('o1').setAttribute('aria-pressed', onglet === 1); $('o2').setAttribute('aria-pressed', onglet === 2); $('suite').hidden = onglet !== 1 || !m.length;
+  const l = (onglet === 1 ? m : j).filter(c => !q || plat(nom(c.r) + ' ' + c.g.filter(Boolean).map(nom).join(' ')).includes(q));
+  $('crafts').innerHTML = l.map(c => { const k = c.id || c.f, sel = (ed.id && ed.id === c.id) || (ed.f && ed.f === c.f);
+    const s = c.sup ? 'À retirer du jeu' : [onglet === 1 && c.f ? 'Modifié' : '', c.t === 'etabli' ? '' : TYPES[c.t], c.note].filter(Boolean).join(', ');
+    return `<div class="cr${sel ? ' sel' : ''}${c.sup ? ' non' : ''}"><button class="ouvre" data-o="${esc(k)}" aria-label="Ouvrir le craft de ${esc(nom(c.r))}">${mini(c)}<span class="duo">${icone(c.r)}<span><b>${esc(nom(c.r))}${c.q > 1 ? ' × ' + Number(c.q) : ''}</b>${s ? `<small>${esc(s)}</small>` : ''}</span></span></button><button class="x" data-x="${esc(k)}" title="${c.sup ? 'Garder ce craft' : 'Supprimer'}" aria-label="${c.sup ? 'Garder' : 'Supprimer'} le craft de ${esc(nom(c.r))}">${c.sup ? '↺' : '×'}</button></div>`; }).join('')
+    || `<p class="vide">${q ? 'Aucun craft ne correspond.' : onglet === 1 ? "Rien pour l'instant. Compose un craft et enregistre-le : il arrive ici." : 'Aucun craft.'}</p>`;
+}
+function tout() { calcFaits(); voirCats(); voirSac(); voirEtabli(); voirCrafts(); }
+
+let tt; function dire(t, annule) { clearTimeout(tt); $('toast').textContent = t; if (annule) { const b = document.createElement('button'); b.textContent = 'Annuler'; b.onclick = () => { $('toast').hidden = true; annule(); }; $('toast').append(b); } $('toast').hidden = false; tt = setTimeout(() => $('toast').hidden = true, annule ? 8000 : 4000); }
+
+/* ---------- sauvegarde ---------- */
+const lire = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const brouillon = () => ecrire('crafts-brouillon', ed);
+const corps = c => ({f: c.f || null, t: c.t, g: c.g, r: c.r, q: c.q, s: c.s ?? 10, xp: c.xp ?? 0, note: c.note || '', sup: !!c.sup, maj: c.maj || Date.now()});
+const file = new Map;   // une écriture à la fois par craft
+function ecrit(id, c) {
+  const avant = docs.get(id); if (c) docs.set(id, {...corps(c), id}); else docs.delete(id);
+  if (!db) { ecrire('crafts-local', [...docs.values()]); tout(); return Promise.resolve(); }
+  const p = (file.get(id) || Promise.resolve()).then(() => c ? db.doc('crafts/' + id).set(corps(c)) : db.doc('crafts/' + id).delete())
+    .catch(e => { if (avant) docs.set(id, avant); else docs.delete(id); tout(); dire(e?.code === 'quota_exceeded' ? 'La liste est pleine, ce craft n\'est pas enregistré.' : 'Pas enregistré : la connexion a échoué. Réessaie.'); throw e; });
+  file.set(id, p.catch(() => {})); tout(); return p;
+}
+const neufId = c => c.f ? 'jeu-' + c.f : 'c-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function complet() {
+  if (!ed.r) return vise = 9, 'Choisis le résultat du craft (la grande case à droite).';
+  if (cuit(ed.t) ? !ed.g[4] : !ed.g.some(Boolean)) return 'Pose au moins un objet dans la grille.';
+}
+const net = c => cuit(c.t) ? {...c, g: c.g.map((x, i) => i === 4 ? x : null)} : c;
+function garder() {
+  const m = complet(); if (m) { voirEtabli(); return dire(m); }
+  const c = {...net(ed), sup: false, maj: Date.now()}, id = ed.id || neufId(ed), n = nom(ed.r);
+  ed = vierge(); ed.t = c.t; main = vise = null; onglet = 1;
+  ecrit(id, c).then(() => dire(`Craft de ${n} enregistré.`), () => { ed = {...c, id: c.id}; tout(); });
+}
+
+/* ---------- décliner ---------- */
+function declinaisons() {
+  if (!ed.r || !ed.g.some(Boolean)) return [];
+  const p = place.get(ed.r); if (!p) return [];
+  return Object.keys(MINERAIS).filter(m => m !== p[1]).map(m => {
+    const c = {...net(ed), id: null, f: null, r: transpose(ed.r, p[1], m), g: net(ed).g.map(x => x && transpose(x, p[1], m)), manque: false};
+    if (!c.r || c.g.some((x, i) => net(ed).g[i] && !x)) return null;
+    const mien = [...docs.values()].find(d => d.r === c.r && !d.sup), la = !mien && jeu.find(d => d.r === c.r && !parFichier(d.f));
+    if (mien) { c.id = mien.id; c.f = mien.f; } else if (la) c.f = la.f;
+    return {m, c, deja: !!(mien || la)};
+  }).filter(Boolean);
+}
+let decs = [];
+function ouvrirDecs() {
+  const m = complet(); if (m) return dire(m);
+  decs = declinaisons();
+  $('decs').innerHTML = decs.map((d, i) => { const k = conflit(d.c); return `<label class="dec"><input type="checkbox" data-d="${i}" ${d.deja || k ? '' : 'checked'}>${mini(d.c)}${icone(d.c.r)}<span><b>${esc(nom(d.c.r))}</b>${d.deja ? '<br><small>A déjà un craft, il sera remplacé</small>' : ''}${k ? `<br><small>Même disposition que ${esc(nom(k.r))}</small>` : ''}</span></label>`; }).join('');
+  $('dlg').showModal();
+}
+
+/* ---------- gestes ---------- */
+function poser(i, v) { if (i === 9) { if (v && v[0] === '#') return dire('Un « au choix » ne peut pas être le résultat.'); ed.r = v; } else ed.g[i] = v; }
+function toucher(i) {
+  const a = i === 9 ? ed.r : ed.g[i];
+  if (main) poser(i, a === main ? null : main), vise = null;
+  else if (a) poser(i, null), vise = i;
+  else vise = vise === i ? null : i;
+  voirEtabli();
+}
+$('sac').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.id;
+  if (vise != null && !main) { poser(vise, id); if (vise === 9 || id[0] !== '#') main = vise === 9 ? null : id; else main = id; vise = null; } else main = main === id ? null : id;
+  document.querySelectorAll('#sac .main').forEach(x => x.classList.remove('main')); if (main === id) b.classList.add('main'); voirEtabli(); };
+$('sac').onpointerover = e => { const b = e.target.closest('button'); if (b) $('survol').textContent = nom(b.dataset.id); };
+$('sac').onscroll = e => { const s = e.target; if (s.scrollTop + s.clientHeight > s.scrollHeight - 400 && montre < filtres().length) { montre += 300; const y = s.scrollTop; voirSac(); s.scrollTop = y; } };
+$('sac').addEventListener('dragstart', e => { const b = e.target.closest('button'); if (b) e.dataTransfer.setData('text/plain', b.dataset.id); });
+const table = document.querySelector('.table');
+table.onclick = e => { const c = e.target.closest('.case'); if (c && !peint?.fait) toucher(+c.dataset.i); peint = null; };
+table.oncontextmenu = e => { const c = e.target.closest('.case'); if (c) { e.preventDefault(); poser(+c.dataset.i, null); voirEtabli(); } };
+/* glisser avec un objet en main : peindre plusieurs cases (souris) */
+$('grille').onpointerdown = e => { const c = e.target.closest('.case'); peint = main && e.pointerType === 'mouse' && e.button === 0 && c ? {de: +c.dataset.i, fait: false} : null; };
+$('grille').onpointerover = e => { const c = e.target.closest('.case'); if (!peint || !c || !(e.buttons & 1)) return; const i = +c.dataset.i; if (!peint.fait && i === peint.de) return; if (!peint.fait) { peint.fait = true; poser(peint.de, main); } if (ed.g[i] !== main) { poser(i, main); voirEtabli(); } };
+addEventListener('pointerup', () => { if (peint) setTimeout(() => peint = null, 0); });
+table.addEventListener('dragover', e => { if (e.target.closest('.case')) e.preventDefault(); });
+table.addEventListener('drop', e => { const c = e.target.closest('.case'), id = e.dataTransfer.getData('text/plain'); if (c && O.has(id)) { e.preventDefault(); poser(+c.dataset.i, id); vise = null; voirEtabli(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dlg').open) { main = vise = null; voirSac(); voirEtabli(); } });
+$('types').onclick = e => { const t = e.target.closest('button')?.dataset.t; if (!t) return; if (cuit(t) && !ed.g[4]) ed.g[4] = ed.g.find(Boolean) || null; ed.t = t; vise = null; voirEtabli(); };
+$('cats').onclick = e => { const c = e.target.closest('button')?.dataset.c; if (!c) return; cat = c; montre = 300; voirCats(); voirSac(); $('sac').scrollTop = 0; };
+$('cherche').oninput = () => { montre = 300; voirSac(); $('sac').scrollTop = 0; };
+$('filtre').oninput = voirCrafts;
+const qte = n => { ed.q = Math.min(99, Math.max(1, Math.round(n) || 1)); voirEtabli(); };
+$('moins').onclick = () => qte(ed.q - 1); $('plus').onclick = () => qte(ed.q + 1); $('nb').oninput = () => qte(+$('nb').value); $('nb').onblur = () => $('nb').value = ed.q;
+$('sec').oninput = () => { ed.s = Math.min(3600, Math.max(.5, +$('sec').value || 10)); brouillon(); }; $('xp').oninput = () => { ed.xp = Math.min(1000, Math.max(0, +$('xp').value || 0)); brouillon(); };
+$('note').oninput = () => { ed.note = $('note').value; brouillon(); };
+const remettre = v => () => { ed = v; tout(); };
+$('neuf').onclick = () => { const v = ed; ed = vierge(); main = vise = null; tout(); if (v.r || v.g.some(Boolean)) dire('Établi vidé.', remettre(v)); };
+$('vider').onclick = () => { const v = structuredClone(ed); ed.g = Array(9).fill(null); vise = null; voirEtabli(); if (v.g.some(Boolean)) dire('Grille vidée.', remettre(v)); };
+$('garder').onclick = garder; $('decliner').onclick = ouvrirDecs; $('decnon').onclick = () => $('dlg').close();
+$('decok').onclick = () => { const l = [...document.querySelectorAll('#decs input:checked')].map(x => decs[+x.dataset.d].c); $('dlg').close(); if (!l.length) return;
+  const base = {...net(ed), sup: false, maj: Date.now()}, id = ed.id || neufId(ed); ed = vierge(); main = vise = null; onglet = 1;
+  Promise.all([ecrit(id, base), ...l.map((c, i) => ecrit(c.id || neufId(c), {...c, sup: false, maj: Date.now() - i - 1}))]).then(() => dire(`${l.length + 1} crafts enregistrés.`), () => {}); };
+$('o1').onclick = () => { onglet = 1; voirCrafts(); }; $('o2').onclick = () => { onglet = 2; voirCrafts(); };
+$('crafts').onclick = e => {
+  const o = e.target.closest('[data-o]')?.dataset.o, x = e.target.closest('[data-x]')?.dataset.x; if (!pret) return;
+  if (o) { const c = docs.get(o) || jeu.find(c => c.f === o); if (!c) return; ed = {...vierge(), id: c.id || null, f: c.f || null, t: c.t, g: [...c.g], r: c.r, q: c.q, s: c.s ?? 10, xp: c.xp ?? .7, note: c.note || ''}; main = vise = null; voirSac(); voirEtabli(); voirCrafts(); if (innerWidth <= 1180) scrollTo({top: 0}); }
+  if (x) { const d = docs.get(x), n = nom((d || jeu.find(c => c.f === x)).r);
+    if (!d) { const c = jeu.find(c => c.f === x), id = neufId(c); ecrit(id, {...c, sup: true, maj: Date.now()}).then(() => dire(`Le craft de ${n} sera retiré du jeu.`, () => ecrit(id, null).catch(() => {})), () => {}); }
+    else { if (ed.id === x) ed = {...ed, id: null}; ecrit(x, null).then(() => dire(d.sup ? `Le craft de ${n} reste en jeu.` : d.f ? `Modification de ${n} annulée.` : `Craft de ${n} supprimé.`, () => ecrit(x, d).catch(() => {})), () => {}); } }
+};
+$('copier').onclick = async () => { const t = JSON.stringify(mienne().map(({id, ...c}) => c)); try { await navigator.clipboard.writeText(t); dire('Liste copiée. Tu peux la coller dans le fil.'); } catch { dire('La copie a été refusée par le navigateur.'); } };
+
+/* ---------- démarrage ---------- */
+async function base() {
+  const lent = setTimeout(() => $('etat').textContent = 'Liste injoignable pour le moment…', 12000);
+  db = await (window.claude?.use?.('db') ?? null);
+  if (!db) { clearTimeout(lent); for (const c of lire('crafts-local') || []) docs.set(c.id, c); $('etat').textContent = 'Gardés sur cet appareil : copie la liste'; pret = true; return tout(); }
+  db.collection('crafts').onSnapshot(s => {
+    const n = new Map; for (const d of s.docs) { const c = d.data(); if (c && Array.isArray(c.g) && TYPES[c.t]) n.set(d.id, {...c, g: Array.from({length: 9}, (_, i) => c.g[i] || null), id: d.id}); }
+    docs = n; if (!s.metadata.fromCache) { clearTimeout(lent); pret = true; $('etat').textContent = 'Enregistré en ligne'; } tout();
+  }, () => { clearTimeout(lent); pret = false; $('etat').textContent = 'Liste déconnectée : recharge la page'; voirEtabli(); });
+}
+async function demarre(etat) {
+  const v = etat?.ed || lire('crafts-brouillon'); if (v && Array.isArray(v.g) && v.g.length === 9 && TYPES[v.t]) ed = {...vierge(), ...v};
+  if (etat?.cat) cat = etat.cat;
+  voirCats();
+  try {
+    const l = await (await fetch('donnees.json')).json(); let i = 0;
+    for (const r of l) {
+      if (r.k === 'objet') { r.i = i++; r.p = plat(r.n + ' ' + r.id.split(':')[1].replace(/_/g, ' ') + ' ' + CATS.find(c => c[0] === r.c)[1]); objets.push(r); O.set(r.id, r); }
+      else if (r.k === 'groupe') { r.c = 'groupes'; r.p = plat(r.n); objets.push(r); O.set(r.id, r); }
+      else (r.k === 'craft' ? jeu : vanilla).push(r);
+    }
+  } catch { $('sac').innerHTML = '<p class="vide">Les objets n\'ont pas pu être chargés. Recharge la page.</p>'; return; }
+  rangerFamilles(); jeu.sort((a, b) => nom(a.r).localeCompare(nom(b.r), 'fr')); tout(); base();
+}
+document.addEventListener('dragstart', e => { if (e.target.closest?.('.case')) e.preventDefault(); });
+window.claude?.hot?.snapshot?.(() => ({ed, cat}));
+if (window.claude?.hot?.ready) window.claude.hot.ready(demarre); else demarre(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
