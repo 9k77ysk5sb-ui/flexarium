@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.28",
-  "notes": "Nouveau : les crates, avec 35 modèles, leurs clés et 12 animations d'ouverture (/crate)",
+  "modpack": "2026.12.06.29",
+  "notes": "Trois nouveaux minerais (Zéphyrite, Lunarite, Pyronite), armure en Onirium, rareté et statistiques rééquilibrées, grosses armures renforcées",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.28/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.29/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.28/pluryte-1.0.0.jar",
-      "sha1": "48f27ec9cea30bd1168a2eb826f7d46e3802e762",
-      "size": 40178888
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.29/pluryte-1.0.0.jar",
+      "sha1": "e76cdef634b422de8afc3c3e5d89d25923c9f854",
+      "size": 44112827
     }
   ]
 }
