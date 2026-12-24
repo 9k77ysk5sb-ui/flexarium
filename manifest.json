@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.30",
-  "notes": "50 modèles de crates de plus, avec leurs clés animées : dragon des ombres, Cerbère, Faucheuse, trou noir, crâne aux flammes noires… Nouvel onglet « Obscures » et recherche dans le choix du modèle, particules « Flammes noires et bleues ».",
+  "modpack": "2026.12.06.31",
+  "notes": "Vraies lances en volume, 7 nouvelles armes (hache de guerre, hache à deux mains, marteau de guerre, lance, lance de cavalerie, pique, pistolet à poudre) et 5 boucliers (écu, rondache, pavois, bouclier à pointes, égide), dans les 10 minerais.",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.30/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.31/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.30/pluryte-1.0.0.jar",
-      "sha1": "04233ecbe93068cf3ca2d123159997e7ebd1cf45",
-      "size": 50029443
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.31/pluryte-1.0.0.jar",
+      "sha1": "f3478fc40ae9ed8459ad226bec8c1576be12a01a",
+      "size": 53095086
     }
   ]
 }
