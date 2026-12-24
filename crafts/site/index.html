@@ -159,9 +159,9 @@ const plat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase
 const TYPES = {etabli: 'Établi', libre: 'Établi, sans forme', four: 'Four', four_metaux: 'Four des métaux', forge_pluryte: 'Forge à Pluryte'};
 const CATS = [['afaire', 'Sans craft'], ['tout', 'Tout'], ['matieres', 'Lingots et gemmes'], ['melee', 'Armes de mêlée'], ['distance', 'Armes à distance'], ['munitions', 'Munitions'], ['outils', 'Outils'], ['armures', 'Armures'], ['machines', 'Machines et coffres'], ['blocs', 'Blocs'], ['minerais', 'Minerais'], ['divers', 'Pommes et divers'], ['trophees', 'Butin des créatures'], ['oeufs', "Œufs d'apparition"], ['minecraft', 'Minecraft'], ['groupes', 'Au choix']];
 const HORS = new Set(['minerais', 'trophees', 'oeufs']);          // pas comptés dans « Sans craft »
-const MINERAIS = {pluryte: 'Pluryte', rhodonite: 'Rhodonite', azurite: 'Azurite', kyanite: 'Kyanite', orynite: 'Orynite', flexarium: 'Flexarium', onirium: 'Onirium'};
-const CLASSE = {pluryte: 1, rhodonite: 1, azurite: 2, kyanite: 2, orynite: 3, flexarium: 3, onirium: 3};
-const BASE = {pluryte: 'pluryte', rhodonite: 'rhodonite', azurite: 'azurite_lingot', kyanite: 'kyanite_lingot', orynite: 'orynite_lingot', flexarium: 'flexarium_ore', onirium: 'onirium'};
+const MINERAIS = {pluryte: 'Pluryte', rhodonite: 'Rhodonite', azurite: 'Azurite', kyanite: 'Kyanite', zephyrite: 'Zéphyrite', orynite: 'Orynite', lunarite: 'Lunarite', pyronite: 'Pyronite', flexarium: 'Flexarium', onirium: 'Onirium'};
+const CLASSE = {pluryte: 1, rhodonite: 1, azurite: 2, kyanite: 2, zephyrite: 3, orynite: 3, lunarite: 3, pyronite: 3, flexarium: 3, onirium: 3};
+const BASE = {pluryte: 'pluryte', rhodonite: 'rhodonite', azurite: 'azurite_lingot', kyanite: 'kyanite_lingot', zephyrite: 'zephyrite_lingot', orynite: 'orynite_lingot', lunarite: 'lunarite_lingot', pyronite: 'pyronite_lingot', flexarium: 'flexarium_ore', onirium: 'onirium'};
 const vierge = () => ({id: null, f: null, t: 'etabli', g: Array(9).fill(null), r: null, q: 1, s: 10, xp: .7, note: ''});
 
 let objets = [], O = new Map, jeu = [], vanilla = [], docs = new Map, db = null, pret = false;
@@ -219,7 +219,7 @@ const conflit = c => { const moi = x => (c.id && x.id === c.id) || (c.f && x.f =
 /* ---------- affichage ---------- */
 let faits = new Set;
 function calcFaits() { faits = new Set(actifs().map(c => c.r)); }
-const compte = o => o.id.startsWith('pluryte:') && !HORS.has(o.c) && o.id !== 'pluryte:adminkey';
+const compte = o => o.id.startsWith('pluryte:') && !HORS.has(o.c) && !/:(adminkey|crate|cle_crate)$/.test(o.id);
 const aFaire = o => compte(o) && !faits.has(o.id);
 function filtres() {
   const q = plat($('cherche').value.trim()).split(/\s+/).filter(Boolean);

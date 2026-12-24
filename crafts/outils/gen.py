@@ -177,7 +177,7 @@ def cat(i):
     if re.search(r'^coffre_|^four_|forge|_table$', i): return 'machines'
     if re.search(r'minerai|^flexarium_minerai|geode_mauve', i): return 'minerais'
     if re.search(r'bloc', i): return 'blocs'
-    if re.search(r'apple|pomme|adminkey|flexa_coins|cristal', i): return 'divers'
+    if re.search(r'apple|pomme|adminkey|flexa_coins|cristal|crate', i): return 'divers'
     return 'matieres'
 
 items, icons, rate = [], [], []
