@@ -9,7 +9,8 @@ COLS = 40
 
 def path(ref, kind, ext):
     ns, p = ref.split(':') if ':' in ref else ('minecraft', ref)
-    return os.path.join(MOD if ns == 'pluryte' else MC, 'assets', ns, kind, p + ext)
+    m = os.path.join(MOD, 'assets', ns, kind, p + ext)   # le mod peut remplacer une image de Minecraft
+    return m if ns == 'pluryte' or os.path.exists(m) else os.path.join(MC, 'assets', ns, kind, p + ext)
 def J(p):
     with open(p, encoding='utf8') as f: return json.load(f)
 _tex = {}
@@ -164,14 +165,14 @@ def resolve(cv, m, iid):
 L = {**J(LANG), **J(f'{MOD}/assets/pluryte/lang/fr_fr.json')}
 def name(ns, i): 
     n = L.get(f'item.{ns}.{i}') or L.get(f'block.{ns}.{i}'); return n and re.sub('§.', '', n)
-ARMES = r'_(epee_courte|epee_longue|dague|hallebarde|masse|katana|faux|fleau|trident)$|^(gtr|lance_du_pouvoir|onirium_hache_arme|hache_de_guerre_du_pouvoir)$|_epee$|^epee_'
-DIST = r'_(arc_long|arc_court|arbalete|arbalete_repetition|lance_pierre|sarbacane|canon|javelot|hache_de_jet|shuriken|arquebuse|fusil|carabine)$'
+ARMES = r'_(epee_courte|epee_longue|dague|hallebarde|masse|katana|faux|fleau|trident|hache_de_guerre|hache_deux_mains|marteau_de_guerre|lance|lance_de_cavalerie|pique)$|^(gtr|lance_du_pouvoir|onirium_hache_arme|hache_de_guerre_du_pouvoir)$|_epee$|^epee_'
+DIST = r'_(arc_long|arc_court|arbalete|arbalete_repetition|lance_pierre|sarbacane|canon|javelot|hache_de_jet|shuriken|arquebuse|fusil|carabine|pistolet)$'
 def cat(i):
     if i.endswith('_spawn_egg') or i.startswith('oeuf_'): return 'oeufs'
     if i.endswith('_trophee'): return 'trophees'
     if re.search(DIST, i): return 'distance'
     if re.search(ARMES, i): return 'melee'
-    if '_armor_' in i: return 'armures'
+    if '_armor_' in i or re.search(r'_(ecu|rondache|pavois|bouclier_a_pointes|egide)$', i): return 'armures'
     if re.search(r'^(balle|bille|boulet|fleche|flechette)_', i): return 'munitions'
     if re.search(r'pioche|pelle|houe|hache|hammer|flexatools', i): return 'outils'
     if re.search(r'^coffre_|^four_|forge|_table$', i): return 'machines'
@@ -193,7 +194,7 @@ def add(ns, i, c, f):
 for f in sorted(glob.glob(f'{MOD}/assets/pluryte/items/*.json')): i = os.path.basename(f)[:-5]; add('pluryte', i, cat(i), f)
 SKIP = r'^(air|cave_air|void_air|barrier|light|jigsaw|structure_.*|command_block.*|.*_command_block|debug_stick|knowledge_book|test_.*|petrified_oak_slab)$'
 van = [os.path.basename(f)[:-5] for f in glob.glob(f'{MC}/assets/minecraft/items/*.json')]
-for i in sorted((i for i in van if not re.match(SKIP, i)), key=lambda i: name('minecraft', i) or ''): add('minecraft', i, 'minecraft', f'{MC}/assets/minecraft/items/{i}.json')
+for i in sorted((i for i in van if not re.match(SKIP, i)), key=lambda i: name('minecraft', i) or ''): add('minecraft', i, 'minecraft', path(i, 'items', '.json'))
 ids = {o['id'] for o in items}
 sheet = Image.new('RGBA', (COLS * S, math.ceil(len(icons) / COLS) * S))
 for n, im in enumerate(icons): sheet.paste(im, (n % COLS * S, n // COLS * S))
