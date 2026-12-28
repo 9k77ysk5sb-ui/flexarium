@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.34",
-  "notes": "Crates : nouveau lot « Œuf de PNJ » (métier, niveau, champ, sac, durée au choix), le PNJ appartient au joueur qui le gagne. Plus de nombre maximum de PNJ de travail pour le serveur.",
+  "modpack": "2026.12.06.35",
+  "notes": "Missiles entre pays : 9 types, 6 puissances, silo, rampe et camion lance-missiles, visée sur la carte, vol suivi à la caméra. Pour se défendre : radar, sirène, batteries antimissiles, dômes et blocs blindés. Tirs seulement pendant une guerre validée par le staff. Nouveau présentoir de vente.",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.34/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.35/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.34/pluryte-1.0.0.jar",
-      "sha1": "a4ff7049fadacf9e09addb8d602b56d95bbef106",
-      "size": 53516849
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.35/pluryte-1.0.0.jar",
+      "sha1": "458087403c855fa3447aaa6ff1189e9e590da931",
+      "size": 57903277
     }
   ]
 }
