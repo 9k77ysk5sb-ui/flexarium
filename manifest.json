@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.41",
-  "notes": "Armures de métier : une tenue de travail pour chaque métier (Mineur, Combattant, Bûcheron, Agriculteur, Pêcheur, Alchimiste) et une tenue neutre, dès le niveau 25 du métier. 4 pièces et 4 accessoires avec leurs propres emplacements dans l'inventaire, des bonus qui s'ajoutent, le menu /armures et la touche K pour changer de tenue. Pour le staff : tout se règle dans /adminmenu → Armures.",
+  "modpack": "2026.12.06.42",
+  "notes": "Accès total pour le staff : un Administrateur ou un Fondateur n'est plus bloqué par rien dans le mod (commandes, pays, claims, métiers, kits, crates, créatures, montures, missiles, quêtes). /accestotal coupe et remet cet accès.",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.41/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.42/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.41/pluryte-1.0.0.jar",
-      "sha1": "95d54f733005add8af207b656622c0e2066dd0a1",
-      "size": 79038336
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.42/pluryte-1.0.0.jar",
+      "sha1": "cc83d6acc9ada124ae665040abe5be0cdf387645",
+      "size": 79050207
     }
   ]
 }
