@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.38",
-  "notes": "Nouvelles commandes : /menu (touche M), /spawn, /maison, /tpa, /warp, /rtp, /retour, /fly dans son pays, /echange, /prime, /cadeau, /profil, /classement, /recette et bien d'autres (/aide). Pour le staff : tout se règle dans /adminmenu → Commandes.",
+  "modpack": "2026.12.06.39",
+  "notes": "Familiers et compagnons : 250 familiers qui donnent des bonus (/familier ou /pets) et 75 compagnons qui se battent à tes côtés (/compagnon, touche G pour son pouvoir, touche H pour ses ordres). À gagner dans les crates, les quêtes et au niveau 100 de chaque métier. Pour le staff : tout se règle dans /adminmenu → Familiers.",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.38/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.39/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.38/pluryte-1.0.0.jar",
-      "sha1": "496c69879fb18495feb79708d5dba8fd06e643eb",
-      "size": 58153920
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.39/pluryte-1.0.0.jar",
+      "sha1": "4100a4336bf5c643323a27f28eba16f8f753bbeb",
+      "size": 75789760
     }
   ]
 }
