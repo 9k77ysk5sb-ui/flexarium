@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.37",
-  "notes": "Montures : /monture pour choisir, appeler et ranger ta monture. Une monture morte revient après 30 minutes. Montures à gagner dans les crates et à acheter aux PNJ marchands.",
+  "modpack": "2026.12.06.38",
+  "notes": "Nouvelles commandes : /menu (touche M), /spawn, /maison, /tpa, /warp, /rtp, /retour, /fly dans son pays, /echange, /prime, /cadeau, /profil, /classement, /recette et bien d'autres (/aide). Pour le staff : tout se règle dans /adminmenu → Commandes.",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.37/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.38/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.37/pluryte-1.0.0.jar",
-      "sha1": "2c6429e3d42d6678ace6fa9e6412b7fd979d0e98",
-      "size": 57941610
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.38/pluryte-1.0.0.jar",
+      "sha1": "496c69879fb18495feb79708d5dba8fd06e643eb",
+      "size": 58153920
     }
   ]
 }
