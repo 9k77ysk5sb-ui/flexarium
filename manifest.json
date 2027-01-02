@@ -1,6 +1,6 @@
 {
-  "modpack": "2026.12.06.44",
-  "notes": "Électricité, fluides et portes blindées : 9 générateurs (dont un réacteur nucléaire), câbles et poteaux, batteries, broyeur, four électrique, ascenseur, 11 liquides, pétrole dans les zones pas encore explorées, raffinerie, réservoirs, camion-citerne, 7 portes blindées, tourelles, laser et alarme.",
+  "modpack": "2026.12.06.45",
+  "notes": "Établis par palier : 5 établis en 3D de plus en plus grands (grilles de 3 × 3 à 7 × 7), améliorables sur place, et l'Établi universel pour les autres crafts du mod. Livre de crafts avec recherche, remplissage en un clic, fabrication en série, coffres voisins utilisés. La Flexarium Table disparaît : ses FlexaCoins se font sur l'Établi de légende.",
   "launcher": {
     "version": "1.3.1",
     "url": "https://github.com/9k77ysk5sb-ui/flexarium/releases/latest",
@@ -13,15 +13,15 @@
   "mods": [
     {
       "file": "fabric-api-0.168.0+26.3.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.44/fabric-api-0.168.0%2B26.3.jar",
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.45/fabric-api-0.168.0%2B26.3.jar",
       "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
       "size": 1875408
     },
     {
       "file": "pluryte-1.0.0.jar",
-      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.44/pluryte-1.0.0.jar",
-      "sha1": "a94c05b8345b6e46270d07da7272e2b1e1c11cb9",
-      "size": 90142026
+      "url": "https://raw.githubusercontent.com/9k77ysk5sb-ui/flexarium/main/mods/2026.12.06.45/pluryte-1.0.0.jar",
+      "sha1": "e5a69b71305389c0b60ba532995c85976b1276d3",
+      "size": 90793923
     }
   ]
 }
